@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TABLES, tafelFacts, tableFactKeys, isAutomated, steunsom } from "../js/world-tafels.js";
+import { TABLES, tafelFacts, tableFactKeys, isAutomated, steunsom, helpTafels, tafels } from "../js/world-tafels.js";
 import { recordAttempt } from "../js/core.js";
 
 const keys = facts => facts.map(f => f.key).sort();
@@ -81,4 +81,11 @@ test("geautomatiseerd: elk feit van de tafel 2 keer juist en onder 3 s", () => {
   recordAttempt(st, ks[0], true, 1000);
   assert.equal(isAutomated(st, 7, "x"), false, "fout in de laatste 2");
   assert.equal(isAutomated({}, 0, ":"), false);
+});
+
+test("balkjes op vraag bij tafels zijn de groepjes zonder tip", () => {
+  for (const f of tafelFacts({ tables: TABLES, ops: "x:" })) {
+    assert.equal(tafels.bars(f), helpTafels(f).replace(/<p class="hint">.*<\/p>$/, ""), f.key);
+  }
+  assert.ok(!tafels.bars(tafelFacts({ tables: [10], ops: "x" }).find(f => f.key === "9x10")).includes("hint"));
 });

@@ -49,10 +49,14 @@ function mulHint(n, t){
   return steunsom(n, t);
 }
 
-export function helpTafels(f){
+function groupsHTML(f){
   let html = '<div class="groups">';
   for (let g = 0; g < f.n; g++) html += '<span class="grp">' + '<span class="dot"></span>'.repeat(f.t) + "</span>";
-  html += "</div>";
+  return html + "</div>";
+}
+
+export function helpTafels(f){
+  const html = groupsHTML(f);
   let hint;
   if (f.op === ":") hint = `Hoeveel keer ${f.t} is ${f.a}?`;
   else hint = mulHint(f.n, f.t);
@@ -63,5 +67,6 @@ export const tafels = {
   id: "tafels",
   name: "Tafels",
   facts: settings => tafelFacts(settings),
-  help: helpTafels
+  help: helpTafels,
+  bars: groupsHTML
 };
