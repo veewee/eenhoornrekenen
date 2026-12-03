@@ -239,3 +239,11 @@ test("met bootjes past 10 altijd in het klavier, ook als alle eindantwoorden Ã©Ã
   assert.equal(maxDigitsFor(queue, true), 2);
   assert.equal(maxDigitsFor([{ a: 8, op: "+", b: 5, c: 13, hide: "c" }], false), 2);
 });
+
+test("tafels krijgen hulp aan als standaard, en houden wat de speler zette", () => {
+  const v2 = migrateV1(V1);
+  delete v2.players[0].worlds.tafels.hulp;
+  assert.equal(loadState(memoryStorage({ [KEY_V2]: JSON.stringify(v2) })).players[0].worlds.tafels.hulp, true);
+  v2.players[0].worlds.tafels.hulp = false;
+  assert.equal(loadState(memoryStorage({ [KEY_V2]: JSON.stringify(v2) })).players[0].worlds.tafels.hulp, false);
+});

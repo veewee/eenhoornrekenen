@@ -29,7 +29,7 @@ export function newPlayer(name = "Speler 1", id = "p" + Date.now().toString(36) 
     glitters: 0, closet: {}, outfits: {}, dry: 0,
     worlds: {
       plusmin: { mode: "oefenen", len: 10, best: {}, stats: {}, hulp: true, bootjes: false },
-      tafels: { mode: "oefenen", len: 10, settings: { tables: [2, 10], ops: "x" }, stats: {} }
+      tafels: { mode: "oefenen", len: 10, settings: { tables: [2, 10], ops: "x" }, stats: {}, hulp: true }
     }
   };
 }
