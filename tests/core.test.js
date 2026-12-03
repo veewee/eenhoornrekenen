@@ -136,3 +136,28 @@ test("record: meeste juist wint, bij gelijkstand de kortste tijd", () => {
   assert.equal(betterRecord({ correct: 49, ms: 1000 }, { correct: 50, ms: 250000 }), false);
   assert.equal(betterRecord({ correct: 0, ms: 1000 }, undefined), false);
 });
+
+test("hulp en bootjes krijgen standaardwaarden bij een oude save", () => {
+  const v2 = migrateV1(V1);
+  delete v2.players[0].worlds.plusmin.hulp;
+  delete v2.players[0].worlds.plusmin.bootjes;
+  const s = loadState(memoryStorage({ [KEY_V2]: JSON.stringify(v2) }));
+  assert.equal(s.version, 2);
+  assert.equal(s.players[0].worlds.plusmin.hulp, true);
+  assert.equal(s.players[0].worlds.plusmin.bootjes, false);
+  assert.equal(s.players[0].worlds.plusmin.len, 15);
+});
+
+test("hulp en bootjes blijven zoals de speler ze zette", () => {
+  const v2 = migrateV1(V1);
+  Object.assign(v2.players[0].worlds.plusmin, { hulp: false, bootjes: true });
+  const p = loadState(memoryStorage({ [KEY_V2]: JSON.stringify(v2) })).players[0];
+  assert.equal(p.worlds.plusmin.hulp, false);
+  assert.equal(p.worlds.plusmin.bootjes, true);
+});
+
+test("een v1-speler krijgt hulp aan en bootjes uit", () => {
+  const p = loadState(memoryStorage({ [KEY_V1]: JSON.stringify(V1) })).players[0];
+  assert.equal(p.worlds.plusmin.hulp, true);
+  assert.equal(p.worlds.plusmin.bootjes, false);
+});
