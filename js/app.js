@@ -137,7 +137,7 @@ function renderModes(worldId){
   const ws = player().worlds[worldId], sec = $("#" + worldId), tempo = ws.mode === "tempo";
   sec.querySelector(".modes").innerHTML = [["oefenen", "Oefenen"], ["tempo", "Tempo"]].map(([m, t]) =>
     `<button class="chip" data-mode="${m}" aria-pressed="${ws.mode === m}">${t}</button>`).join("");
-  sec.querySelector("[data-practice]").hidden = tempo;
+  sec.querySelectorAll("[data-practice]").forEach(el => el.hidden = tempo);
   sec.querySelector("[data-tempo]").hidden = !tempo;
   sec.querySelector("[data-tempo]").innerHTML = tempoSet();
   sec.querySelector(".lens").innerHTML = [10, 15, 20].map(n => `<button class="len" data-n="${n}" aria-pressed="${ws.len === n}">${n}</button>`).join("");
@@ -167,12 +167,22 @@ function openWorld(worldId, keepScroll){
   else showScreen(worldId);
 }
 
+const HULPJES = [["hulp", "?", "Hulp"], ["bootjes", "⛵", "Bootjes"]];
+
 function renderPlusmin(){
-  const best = player().worlds.plusmin.best;
+  const ws = player().worlds.plusmin, best = ws.best;
+  $("#hulpjes").innerHTML = HULPJES.map(([k, ico, label]) =>
+    `<button class="toggle" data-k="${k}" role="switch" aria-checked="${ws[k]}"><span class="sw"></span>${ico} ${label}</button>`).join("");
   $("#levels").innerHTML = LEVELS.map((l, i) =>
     `<button class="level" data-id="${l.id}"><span class="nr" style="background:${l.col}">${i + 1}</span>
      <span><b>${l.name}</b><small>${l.ex}</small></span><span class="st">${starStr(best[l.id] || 0)}</span></button>`).join("");
 }
+$("#hulpjes").addEventListener("click", e => {
+  const b = e.target.closest(".toggle"); if (!b) return;
+  const ws = player().worlds.plusmin;
+  ws[b.dataset.k] = !ws[b.dataset.k]; persist(); sfx("tap"); renderPlusmin();
+  $(`#hulpjes [data-k="${b.dataset.k}"]`).focus();
+});
 $("#levels").addEventListener("click", e => { const b = e.target.closest(".level"); if (b) play("plusmin", { level: b.dataset.id }); });
 
 function renderTafels(){

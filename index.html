@@ -240,6 +240,13 @@ input:focus-visible,select:focus-visible{outline:4px solid var(--blue);outline-o
 .toggle{display:flex;align-items:center;gap:12px;min-height:52px;margin-top:12px;padding:6px 14px;border-radius:16px;background:var(--card);border:3px solid var(--card-edge);font-size:1.2rem;font-weight:700;width:100%;text-align:left}
 .toggle .box{width:30px;height:30px;border-radius:9px;border:3px solid var(--card-edge);display:grid;place-items:center;flex:none}
 .toggle[aria-checked="true"] .box{background:var(--mint);border-color:var(--mint);color:#fff}
+.hulpjes{display:flex;gap:10px}
+.hulpjes .toggle{margin-top:0;flex:1;width:auto;gap:8px;padding:6px 10px;white-space:nowrap}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:var(--empty);flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.toggle[aria-checked="true"] .sw{background:var(--mint)}
+.toggle[aria-checked="true"] .sw::after{transform:translateX(18px)}
+.hulpjes-note{margin:6px 0 0;color:var(--ink-soft);font-size:.95rem}
 .go-btn{margin-top:18px;width:100%}
 .btn:disabled{opacity:.45}
 .groups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -311,7 +318,7 @@ input:focus-visible,select:focus-visible{outline:4px solid var(--blue);outline-o
 @keyframes spin-in{0%{transform:scale(0) rotate(-200deg)}100%{transform:scale(1) rotate(0)}}
 @media (prefers-reduced-motion: reduce){
   .hero .big,.end .big,.runner.hop,.card.shake{animation:none}
-  .runner,.timefill{transition:none}
+  .runner,.timefill,.sw,.sw::after{transition:none}
   .gear.holding::after{transition:none;transform:scale(.6)}
 }
 @media (min-width:768px) and (min-height:760px){
@@ -371,6 +378,11 @@ input:focus-visible,select:focus-visible{outline:4px solid var(--blue);outline-o
   <div class="top"><button class="round back" data-back aria-label="Terug">←</button><h2 class="title grow">Plus en min</h2></div>
   <h2>Hoe wil je spelen?</h2>
   <div class="chips modes" data-world="plusmin"></div>
+  <div data-practice>
+    <h2>Hulpjes</h2>
+    <div class="hulpjes" id="hulpjes"></div>
+    <p class="hulpjes-note">Bootjes uit betekent: vanbuiten.</p>
+  </div>
   <h2>Welke oefeningen?</h2>
   <div class="levels" id="levels"></div>
   <div data-practice>
