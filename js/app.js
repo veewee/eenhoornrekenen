@@ -2,7 +2,7 @@ import {
   UNI, loadState, saveState, recordAttempt, buildQueue, tempoQueue, tempoKey, betterRecord,
   fmtTime, factText, setSoundSource, sfx, initFx, rainShow, bigParty, initPlay, startSession, stopSession
 } from "./core.js";
-import { plusmin, LEVELS } from "./world-plusmin.js";
+import { plusmin, LEVELS, MIXED, countsForStars } from "./world-plusmin.js";
 import { tafels, TABLES, isAutomated } from "./world-tafels.js";
 import { initParent, openParent } from "./parent.js";
 import { glittersFor, rollUnicorn, grantCrown, uniHTML } from "./rewards.js";
@@ -12,6 +12,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const WORLDS = { plusmin, tafels };
 const OPS = [["x", "×"], [":", ":"], ["x:", "× en :"]];
+const PM_OPS = [["+", "+"], ["-", "−"], ["+-", "+ en −"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 let storage = null;
@@ -182,13 +183,23 @@ $$(".hulpjes").forEach(el => el.addEventListener("click", e => {
 }));
 
 function renderPlusmin(){
-  const best = player().worlds.plusmin.best;
+  const ws = player().worlds.plusmin, best = ws.best;
   renderHulpjes("plusmin");
+  $("#pmOps").innerHTML = PM_OPS.map(([o, t]) => `<button class="chip" data-op="${o}" aria-pressed="${ws.ops === o}">${t}</button>`).join("");
   $("#levels").innerHTML = LEVELS.map((l, i) =>
     `<button class="level" data-id="${l.id}"><span class="nr" style="background:${l.col}">${i + 1}</span>
      <span><b>${l.name}</b><small>${l.ex}</small></span><span class="st">${starStr(best[l.id] || 0)}</span></button>`).join("");
 }
-$("#levels").addEventListener("click", e => { const b = e.target.closest(".level"); if (b) play("plusmin", { level: b.dataset.id }); });
+$("#pmOps").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  player().worlds.plusmin.ops = b.dataset.op; persist(); sfx("tap"); renderPlusmin();
+  $(`#pmOps [data-op="${b.dataset.op}"]`).focus();
+});
+// Levels 1 to 3 hold one operation already, so they always play as "+-" and keep their usual stars and records.
+$("#levels").addEventListener("click", e => {
+  const b = e.target.closest(".level"); if (!b) return;
+  play("plusmin", { level: b.dataset.id, ops: MIXED.includes(b.dataset.id) ? player().worlds.plusmin.ops : "+-" });
+});
 
 function renderTafels(){
   const p = player(), s = p.worlds.tafels.settings;
@@ -235,7 +246,7 @@ function play(worldId, cfg){
 
 function recordLabel(l){
   const base = l.worldId === "plusmin"
-    ? `Plus en min: ${LEVELS.find(x => x.id === l.cfg.level).name}`
+    ? `Plus en min: ${LEVELS.find(x => x.id === l.cfg.level).name}` + ({ "+": ", alleen plus", "-": ", alleen min" }[l.cfg.ops] || "")
     : `Tafels ${l.cfg.tables.join(", ")}, ${opsLabel(l.cfg.ops)}`;
   return `${base} (${l.count} in ${fmtTime(l.seconds * 1000)})`;
 }
@@ -274,7 +285,7 @@ function finish(res){
   } else {
     const acc = res.first / res.total;
     stars = acc >= .9 ? 3 : acc >= .7 ? 2 : 1;
-    if (l.worldId === "plusmin") p.worlds.plusmin.best[l.cfg.level] = Math.max(p.worlds.plusmin.best[l.cfg.level] || 0, stars);
+    if (l.worldId === "plusmin" && countsForStars(l.cfg)) p.worlds.plusmin.best[l.cfg.level] = Math.max(p.worlds.plusmin.best[l.cfg.level] || 0, stars);
     title = "Kasteel gehaald!";
     stats = `${res.first} van de ${res.total} meteen juist` + (res.fast ? `, ${res.fast} keer bliksemsnel ⚡` : "");
     missed = res.missed; missedTitle = "Deze oefenen we nog eens:";
