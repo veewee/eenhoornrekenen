@@ -287,14 +287,17 @@ export function boatSubmit(b, value){
   return { b: nb, event: last ? "reveal-done" : "reveal", record };
 }
 
-/* opts: {world, queue, mode: "oefenen"|"tempo", seconds, riderHTML, onAnswer(fact, ok, ms), onEnd(result), onStop()} */
+// A minus boat asks for 10 halfway, even when every final answer in the queue has one digit.
+export const maxDigitsFor = (queue, boat) => Math.max(boat ? 2 : 1, ...queue.map(f => String(f[f.hide]).length));
+
+/* opts: {world, queue, mode: "oefenen"|"tempo", seconds, riderHTML, boat, hulp, onAnswer(fact, ok, ms, boat), onEnd(result), onStop()} */
 export function startSession(opts){
   stopSession();
   const tempo = opts.mode === "tempo";
   S = Object.assign({}, opts, {
     tempo, idx: 0, input: "", tries: 0, first: 0, fast: 0, streak: 0, missed: [], requeued: new Set(), lock: false,
     correct: 0, wrong: 0, wrongList: [], timeouts: [], startedAt: performance.now(),
-    maxDigits: String(Math.max(...opts.queue.map(f => f[f.hide]))).length
+    maxDigits: maxDigitsFor(opts.queue, opts.boat)
   });
   $("#play").classList.toggle("tempo", tempo);
   $("#runner").innerHTML = opts.riderHTML;
@@ -321,6 +324,7 @@ function updateClock(){
 
 function renderEq(state){
   const f = cur();
+  if (S.bt){ const b = S.boatState; $("#eq").innerHTML = S.world.boatHTML(f, S.bt, b.step, S.input, b.shown); return; }
   const slot = `<span class="slot ${state||""}">${state==="show" ? f[f.hide] : (S.input || "?")}</span>`;
   const p = k => k === f.hide ? slot : `<span>${f[k]}</span>`;
   $("#eq").innerHTML = `${p("a")}<span class="op">${SYM[f.op]}</span>${p("b")}<span class="op">=</span>${p("c")}`;
@@ -334,6 +338,9 @@ function updateTrack(){
 
 function show(){
   S.input = ""; S.tries = 0; S.lock = false; S.shownAt = performance.now();
+  S.bt = S.boat && !S.tempo && S.world.boat ? S.world.boat(cur()) : null;
+  S.boatState = S.bt && newBoat(S.bt.steps);
+  $("#eq").classList.toggle("boating", !!S.bt);
   $("#help").hidden = true; $("#feedback").textContent = cur().again ? "Deze ken je nu!" : "";
   renderEq(); updateTrack();
 }
@@ -349,22 +356,62 @@ function cardCenter(){ const r = $("#card").getBoundingClientRect(); return [r.l
 function shake(){ const c = $("#card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
 function hop(){ const r = $("#runner"); r.classList.remove("hop"); void r.offsetWidth; r.classList.add("hop"); }
 
+function cheer(firstTry, quick){
+  if (firstTry){ S.first++; S.streak++; if (quick) S.fast++; }
+  const [x,y] = cardCenter(); burst(x, y, quick ? 40 : 26, quick ? 9 : 7);
+  sfx(quick ? "fast" : "good");
+  if (S.streak && S.streak % 5 === 0 && firstTry){ later(() => { rainShow(); sfx("streak"); }, 250); }
+  $("#streak").textContent = S.streak >= 2 ? `🌈 ${S.streak} op rij!` : "";
+  hop();
+}
+
+function miss(f, text){
+  S.lock = true;
+  $("#feedback").textContent = text;
+  if (!S.missed.some(m => m.key === f.key)) S.missed.push(f);
+  if (!S.requeued.has(f.key)){ S.requeued.add(f.key); S.queue.splice(Math.min(S.idx+3, S.queue.length), 0, Object.assign({}, f, {again:true})); }
+  next(2800);
+}
+
+function submitBoat(){
+  const f = cur(), { b, event, record } = boatSubmit(S.boatState, S.input);
+  if (record) S.onAnswer(f, record.ok, performance.now() - S.shownAt, true);
+  S.boatState = b; S.input = "";
+  if (event !== "next" && event !== "done"){
+    S.streak = 0; $("#streak").textContent = "";
+    shake(); sfx("bad");
+    $("#help").innerHTML = S.world.bars(f, { boat: true }); $("#help").hidden = false;
+  }
+  renderEq();
+  if (event === "next"){ sfx("tap"); $("#feedback").textContent = ""; }
+  else if (event === "retry") $("#feedback").textContent = "Bijna! Kijk naar de bolletjes en probeer nog eens.";
+  else if (event === "reveal"){
+    S.lock = true;
+    $("#feedback").textContent = `Het is ${b.answers[b.step - 1]}.`;
+    later(() => { S.lock = false; $("#feedback").textContent = ""; }, 1500);
+  }
+  else if (event === "reveal-done") miss(f, `Het is ${f.c}. Die komt straks nog eens terug.`);
+  else if (b.shown.length) miss(f, "Goed zo! Die komt straks nog eens terug.");
+  else {
+    S.lock = true;
+    cheer(b.faults === 0, false);
+    $("#feedback").textContent = `${PRAISE[Math.floor(Math.random()*PRAISE.length)]} ${f.a} ${SYM[f.op]} ${f.b} = ${f.c}`;
+    next(900);
+  }
+}
+
 function submit(){
   if (S.lock || !S.input) return;
+  if (S.bt) return submitBoat();
   const f = cur(), ans = f[f.hide], t = performance.now() - S.shownAt, ok = +S.input === ans;
   if (S.tries === 0) S.onAnswer(f, ok, t);
   if (S.tempo) return submitTempo(f, ok);
   if (ok){
     S.lock = true;
     const quick = S.tries === 0 && t < LIGHTNING_MS;
-    if (S.tries === 0){ S.first++; S.streak++; if (quick) S.fast++; }
     renderEq("ok");
     $("#feedback").textContent = quick ? "⚡ Bliksemsnel!" : PRAISE[Math.floor(Math.random()*PRAISE.length)];
-    const [x,y] = cardCenter(); burst(x, y, quick ? 40 : 26, quick ? 9 : 7);
-    sfx(quick ? "fast" : "good");
-    if (S.streak && S.streak % 5 === 0 && S.tries === 0){ later(() => { rainShow(); sfx("streak"); }, 250); }
-    $("#streak").textContent = S.streak >= 2 ? `🌈 ${S.streak} op rij!` : "";
-    hop();
+    cheer(S.tries === 0, quick);
     next(quick ? 700 : 900);
   } else {
     S.tries++; S.streak = 0; $("#streak").textContent = "";
@@ -374,12 +421,8 @@ function submit(){
       S.input = ""; renderEq();
       $("#feedback").textContent = "Bijna! Kijk naar de bolletjes en probeer nog eens.";
     } else {
-      S.lock = true;
       renderEq("show");
-      $("#feedback").textContent = `Het is ${ans}. Die komt straks nog eens terug.`;
-      if (!S.missed.some(m => m.key === f.key)) S.missed.push(f);
-      if (!S.requeued.has(f.key)){ S.requeued.add(f.key); S.queue.splice(Math.min(S.idx+3, S.queue.length), 0, Object.assign({}, f, {again:true})); }
-      next(2800);
+      miss(f, `Het is ${ans}. Die komt straks nog eens terug.`);
     }
   }
 }

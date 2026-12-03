@@ -219,7 +219,8 @@ function play(worldId, cfg){
   startSession({
     world: W, mode: ws.mode, seconds: state.tempo.seconds, riderHTML: uniHTML(p, p.pick),
     queue: tempo ? tempoQueue(facts, state.tempo.count) : buildQueue(facts, ws.stats, ws.len),
-    onAnswer: (f, ok, ms) => { recordAttempt(ws.stats, f.key, ok, ms); persist(); },
+    boat: worldId === "plusmin" && !tempo && ws.bootjes, hulp: worldId === "plusmin" && !tempo && ws.hulp,
+    onAnswer: (f, ok, ms, boat) => { recordAttempt(ws.stats, f.key, ok, ms, boat); persist(); },
     onEnd: res => finish(res),
     onStop: () => openWorld(worldId)
   });

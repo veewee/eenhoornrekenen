@@ -117,5 +117,6 @@ export const plusmin = {
   facts: cfg => levelFacts(cfg.level),
   help: helpPlusmin,
   bars,
+  boatHTML,
   boat: f => isBridge(f) ? boatSteps(f) : null
 };

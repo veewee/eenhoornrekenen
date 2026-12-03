@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   KEY_V1, KEY_V2, loadState, saveState, migrateV1, emptyState,
-  recordAttempt, buildQueue, tempoQueue, tempoKey, betterRecord, MAX_WEIGHT, newBoat, boatSubmit
+  recordAttempt, buildQueue, tempoQueue, tempoKey, betterRecord, MAX_WEIGHT, newBoat, boatSubmit, maxDigitsFor
 } from "../js/core.js";
 
 function memoryStorage(init = {}) {
@@ -231,4 +231,11 @@ test("twee fouten in de laatste stap sluiten het bootje af", () => {
 test("fouten in verschillende stappen geven maar één poging", () => {
   const { records } = play([1, 2, 4, 5, 10, 13]);
   assert.deepEqual(records, [{ ok: false }]);
+});
+
+test("met bootjes past 10 altijd in het klavier, ook als alle eindantwoorden één cijfer hebben", () => {
+  const queue = [{ a: 14, op: "-", b: 6, c: 8, hide: "c" }, { a: 12, op: "-", b: 5, c: 7, hide: "c" }];
+  assert.equal(maxDigitsFor(queue, false), 1);
+  assert.equal(maxDigitsFor(queue, true), 2);
+  assert.equal(maxDigitsFor([{ a: 8, op: "+", b: 5, c: 13, hide: "c" }], false), 2);
 });
