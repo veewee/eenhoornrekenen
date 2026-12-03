@@ -28,7 +28,7 @@ export function newPlayer(name = "Speler 1", id = "p" + Date.now().toString(36) 
     id, name, needsName: false, unicorns: 1, pick: 0, rounds: 0, crown: false, badges: {}, records: {},
     glitters: 0, closet: {}, outfits: {}, dry: 0,
     worlds: {
-      plusmin: { mode: "oefenen", len: 10, best: {}, stats: {}, hulp: true, bootjes: false },
+      plusmin: { mode: "oefenen", len: 10, best: {}, stats: {}, hulp: true, bootjes: false, ops: "+-" },
       tafels: { mode: "oefenen", len: 10, settings: { tables: [2, 10], ops: "x" }, stats: {}, hulp: true }
     }
   };
@@ -160,7 +160,7 @@ export function tempoQueue(facts, n, rand = Math.random){
 export function tempoKey(c){
   const parts = [c.world];
   if (c.world === "tafels") parts.push([...c.tables].sort((a, b) => a - b).join("."), c.ops);
-  else parts.push(c.level);
+  else { parts.push(c.level); if (c.ops && c.ops !== "+-") parts.push(c.ops); }
   parts.push(c.count, c.seconds);
   return parts.join("|");
 }

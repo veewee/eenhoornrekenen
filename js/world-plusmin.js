@@ -13,6 +13,13 @@ export const LEVELS = [
 // The key format a+op+b+hide is what v1 stored its hard weights under; keep it so migrated weights still match.
 function fact(a, op, b, hide, w){ const c = op === "+" ? a + b : a - b; return {a, op, b, c, hide:hide||"c", w:w||1, key:a+op+b+(hide||"c")}; }
 
+// Levels that mix plus and minus; only these follow the "+", "-" or "+-" choice.
+export const MIXED = ["x10", "z20", "b20", "a20"];
+const onlyOps = cfg => MIXED.includes(cfg.level) && (cfg.ops === "+" || cfg.ops === "-");
+
+// A level's stars mean the whole level, so a round with only plus or only minus does not earn them.
+export const countsForStars = cfg => !onlyOps(cfg);
+
 export function levelFacts(id){
   const out = [];
   const p10 = () => { for (let a=0;a<=10;a++) for (let b=0;b<=10-a;b++){ if (a+b===0) continue; out.push(fact(a,"+",b,"c",(a===0||b===0)?.35:1)); } };
@@ -114,7 +121,7 @@ export const plusmin = {
   id: "plusmin",
   name: "Plus en min",
   levels: LEVELS,
-  facts: cfg => levelFacts(cfg.level),
+  facts: cfg => onlyOps(cfg) ? levelFacts(cfg.level).filter(f => f.op === cfg.ops) : levelFacts(cfg.level),
   help: helpPlusmin,
   bars,
   boatHTML,

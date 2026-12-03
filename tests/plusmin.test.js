@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, boatHTML, plusmin } from "../js/world-plusmin.js";
+import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, boatHTML, plusmin, MIXED, countsForStars } from "../js/world-plusmin.js";
 
 const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337 };
 
@@ -172,4 +172,30 @@ test("een klaar bootje heeft vier groene bolletjes", () => {
   const html = boatHTML(f, b, 4, "", []);
   assert.deepEqual([...html.matchAll(/<i class="([^"]*)"><\/i>/g)].map(m => m[1]), ["ok", "ok", "ok", "ok"]);
   assert.doesNotMatch(html, /class="b act"/);
+});
+
+test("alleen plus of alleen min filtert de gemengde niveaus", () => {
+  for (const level of MIXED) {
+    const all = plusmin.facts({ level, ops: "+-" });
+    const plus = plusmin.facts({ level, ops: "+" }), min = plusmin.facts({ level, ops: "-" });
+    assert.ok(plus.length && plus.every(f => f.op === "+"), level);
+    assert.ok(min.length && min.every(f => f.op === "-"), level);
+    assert.equal(plus.length + min.length, all.length, level);
+  }
+  assert.deepEqual(MIXED, ["x10", "z20", "b20", "a20"]);
+});
+
+test("niveaus met maar één bewerking negeren de keuze", () => {
+  for (const level of ["v10", "p10", "m10"]) assert.deepEqual(plusmin.facts({ level, ops: "-" }), levelFacts(level), level);
+});
+
+test("zonder keuze blijft alles zoals vroeger", () => {
+  for (const { id } of LEVELS) assert.deepEqual(plusmin.facts({ level: id }), levelFacts(id), id);
+});
+
+test("sterren tellen alleen met plus en min samen, of op een niveau met één bewerking", () => {
+  assert.equal(countsForStars({ level: "b20", ops: "+-" }), true);
+  assert.equal(countsForStars({ level: "b20", ops: "+" }), false);
+  assert.equal(countsForStars({ level: "p10", ops: "-" }), true);
+  assert.equal(countsForStars({ level: "a20" }), true);
 });

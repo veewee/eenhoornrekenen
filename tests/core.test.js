@@ -247,3 +247,14 @@ test("tafels krijgen hulp aan als standaard, en houden wat de speler zette", () 
   v2.players[0].worlds.tafels.hulp = false;
   assert.equal(loadState(memoryStorage({ [KEY_V2]: JSON.stringify(v2) })).players[0].worlds.tafels.hulp, false);
 });
+
+test("plus en min: ops standaard op beide, en een eigen record per keuze", () => {
+  const v2 = migrateV1(V1);
+  delete v2.players[0].worlds.plusmin.ops;
+  assert.equal(loadState(memoryStorage({ [KEY_V2]: JSON.stringify(v2) })).players[0].worlds.plusmin.ops, "+-");
+  const base = { world: "plusmin", level: "b20", count: 20, seconds: 60 };
+  assert.equal(tempoKey({ ...base, ops: "+-" }), "plusmin|b20|20|60");
+  assert.equal(tempoKey(base), "plusmin|b20|20|60");
+  assert.notEqual(tempoKey({ ...base, ops: "+" }), tempoKey({ ...base, ops: "-" }));
+  assert.notEqual(tempoKey({ ...base, ops: "+" }), tempoKey(base));
+});
