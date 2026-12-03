@@ -167,22 +167,27 @@ function openWorld(worldId, keepScroll){
   else showScreen(worldId);
 }
 
-const HULPJES = [["hulp", "?", "Hulp"], ["bootjes", "⛵", "Bootjes"]];
+const HULPJES = { plusmin: [["hulp", "?", "Hulp"], ["bootjes", "⛵", "Bootjes"]], tafels: [["hulp", "?", "Hulp"]] };
+
+function renderHulpjes(worldId){
+  const ws = player().worlds[worldId];
+  $(`.hulpjes[data-world="${worldId}"]`).innerHTML = HULPJES[worldId].map(([k, ico, label]) =>
+    `<button class="toggle" data-k="${k}" role="switch" aria-checked="${ws[k]}"><span class="sw"></span>${ico} ${label}</button>`).join("");
+}
+$$(".hulpjes").forEach(el => el.addEventListener("click", e => {
+  const b = e.target.closest(".toggle"); if (!b) return;
+  const ws = player().worlds[el.dataset.world];
+  ws[b.dataset.k] = !ws[b.dataset.k]; persist(); sfx("tap"); renderHulpjes(el.dataset.world);
+  el.querySelector(`[data-k="${b.dataset.k}"]`).focus();
+}));
 
 function renderPlusmin(){
-  const ws = player().worlds.plusmin, best = ws.best;
-  $("#hulpjes").innerHTML = HULPJES.map(([k, ico, label]) =>
-    `<button class="toggle" data-k="${k}" role="switch" aria-checked="${ws[k]}"><span class="sw"></span>${ico} ${label}</button>`).join("");
+  const best = player().worlds.plusmin.best;
+  renderHulpjes("plusmin");
   $("#levels").innerHTML = LEVELS.map((l, i) =>
     `<button class="level" data-id="${l.id}"><span class="nr" style="background:${l.col}">${i + 1}</span>
      <span><b>${l.name}</b><small>${l.ex}</small></span><span class="st">${starStr(best[l.id] || 0)}</span></button>`).join("");
 }
-$("#hulpjes").addEventListener("click", e => {
-  const b = e.target.closest(".toggle"); if (!b) return;
-  const ws = player().worlds.plusmin;
-  ws[b.dataset.k] = !ws[b.dataset.k]; persist(); sfx("tap"); renderPlusmin();
-  $(`#hulpjes [data-k="${b.dataset.k}"]`).focus();
-});
 $("#levels").addEventListener("click", e => { const b = e.target.closest(".level"); if (b) play("plusmin", { level: b.dataset.id }); });
 
 function renderTafels(){
@@ -193,6 +198,7 @@ function renderTafels(){
   }).join("") + `<button class="tbl all" data-t="all" aria-pressed="${s.tables.length === TABLES.length}">Alle</button>`;
   $("#ops").innerHTML = OPS.map(([o, t]) => `<button class="chip" data-op="${o}" aria-pressed="${s.ops === o}">${t}</button>`).join("");
   $("#goTafels").disabled = tafels.facts(s).length === 0;
+  renderHulpjes("tafels");
 }
 $("#tables").addEventListener("click", e => {
   const b = e.target.closest(".tbl"); if (!b) return;
@@ -219,7 +225,7 @@ function play(worldId, cfg){
   startSession({
     world: W, mode: ws.mode, seconds: state.tempo.seconds, riderHTML: uniHTML(p, p.pick),
     queue: tempo ? tempoQueue(facts, state.tempo.count) : buildQueue(facts, ws.stats, ws.len),
-    boat: worldId === "plusmin" && !tempo && ws.bootjes, hulp: worldId === "plusmin" && !tempo && ws.hulp,
+    boat: worldId === "plusmin" && !tempo && ws.bootjes, hulp: !tempo && ws.hulp,
     onAnswer: (f, ok, ms, boat) => { recordAttempt(ws.stats, f.key, ok, ms, boat); persist(); },
     onEnd: res => finish(res),
     onStop: () => openWorld(worldId)

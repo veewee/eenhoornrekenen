@@ -14,7 +14,7 @@ Rekenspel als PWA voor een kind in de lagere school, gespeeld op een Android-gsm
 
 - `index.html`: alleen markup en CSS, laadt `js/app.js` als module.
 - `js/core.js`: opslag en migratie, profielen, statistieken en gewichten, wachtrijen, tempo-record, geluid, effecten, klavier, sessie-engine (oefenen en tempo). Top-level code raakt geen DOM, zodat Node het kan importeren.
-- `js/world-plusmin.js`, `js/world-tafels.js`: een wereld levert `facts(config)`, `help(fact)` (HTML bij een fout) en per feit een `key`. Plus en min heeft daarnaast `LEVELS`, `bars(fact, {boat})` (balkjes zonder tip, voor het vraagteken), `boat(fact)` (de stappen van een bootje, of `null` als het geen brugoefening is) en `boatHTML`.
+- `js/world-plusmin.js`, `js/world-tafels.js`: een wereld levert `facts(config)`, `help(fact)` (HTML bij een fout) en per feit een `key`. Een wereld met `bars(fact)` (balkjes of groepjes zonder tip) krijgt het vraagteken. Plus en min heeft daarnaast `LEVELS`, `bars(fact, {boat})` (balkjes zonder tip, voor het vraagteken), `boat(fact)` (de stappen van een bootje, of `null` als het geen brugoefening is) en `boatHTML`.
 - `js/app.js`: schermen en verloop (spelers, startscherm, werelden, eindscherm, badges, records).
 - `js/parent.js`: ouderscherm, open door het tandwiel 2 seconden in te drukken.
 - `js/rewards.js`: glitters, kans op een nieuwe eenhoorn, catalogus van spulletjes, kopen en aankleden, `uniHTML` (tekent een eenhoorn met outfit). Puur, zonder DOM.
@@ -28,13 +28,13 @@ Sleutel `eenhoornrekenen:v2`:
     {version: 2, sound, activePlayer, tempo: {count, seconds},
      players: [{id, name, needsName, unicorns, pick, rounds, crown, badges, records,
                 glitters, closet: {itemId: tijdstip}, outfits: {eenhoornIndex: {vak: itemId}}, dry,
-                worlds: {plusmin: {mode, len, best, stats, hulp, bootjes}, tafels: {mode, len, settings, stats}}}]}
+                worlds: {plusmin: {mode, len, best, stats, hulp, bootjes}, tafels: {mode, len, settings, stats, hulp}}}]}
 
 `stats[factKey] = {seen, last: [{ok, ms, boat?}] (max 3), w}`. Het gewicht `w` (0 tot 5) gaat +2 bij fout, +1 bij juist boven 5 s, -1 bij juist onder 3 s. Een poging met een bootje (`boat: true`) telt alleen als juist of fout: +2 bij fout, anders blijft `w` gelijk, want de tijd zegt bij een bootje niets. Een tafel is per bewerking geautomatiseerd als elk feit de laatste 2 pogingen juist had, elk onder 3 s. Records hangen aan `tempoKey` (wereld, niveau of tafels, bewerkingen, aantal, tijd).
 
 Migratie: bestaat v2 niet maar v1 (`eenhoornrekenen:v1`) wel, dan wordt v1 de eerste speler (naam wordt gevraagd, standaard "Speler 1") en worden de hard-gewichten per niveau omgezet naar het hoogste gewicht per feit. v1 blijft staan als back-up. Een veld toevoegen met een standaardwaarde in `normalizePlayer` mag zonder versieverhoging. Elke andere schemawijziging vraagt een hogere versie en een migratie met test.
 
-Hulpjes in Plus en min, per speler en alleen in oefenen: `hulp` (standaard aan) toont een vraagteken dat de balkjes zonder tip opent, plus een bootje-kenteken bij een brugoefening als `bootjes` uit staat. `bootjes` (standaard uit) laat elke brugoefening ingeven als bootje in vier stappen: eerst van het getal naar 10, dan de rest, altijd het tweede getal splitsen en nooit omdraaien. De hulp na een fout blijft buiten een bootje ongewijzigd (`tests/help-plusmin.snapshot.json`); in een bootje toont ze de balkjes met de weg naar 10.
+Hulpjes, per speler en alleen in oefenen: `hulp` (standaard aan, in Plus en min en in Tafels) toont een vraagteken dat de balkjes of groepjes zonder tip opent (`bars` van de wereld). In Plus en min komt er bij een brugoefening een bootje-kenteken bij als `bootjes` uit staat. `bootjes` (standaard uit) laat elke brugoefening ingeven als bootje in vier stappen: eerst van het getal naar 10, dan de rest, altijd het tweede getal splitsen en nooit omdraaien. De hulp na een fout blijft buiten een bootje ongewijzigd (`tests/help-plusmin.snapshot.json`); in een bootje toont ze de balkjes met de weg naar 10.
 
 Beloning: elke ronde geeft glitters (`glittersFor`). Een uitgespeelde oefenronde of een tempo-ronde binnen de tijd geeft een kans op een eenhoorn van 20, 30 of 40% bij 1, 2 of 3 sterren (tempo telt als 3), gegarandeerd na 4 rondes zonder (`dry`). Het kroontje is een hoofd-item dat je verdient met een tempo-record. "Voortgang wissen" in het ouderscherm laat glitters, kast en outfits staan (`resetProgress`).
 
