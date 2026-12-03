@@ -31,6 +31,9 @@ export function levelFacts(id){
   return out;
 }
 
+// Crossing ten: the boat strategy (first to 10, then the rest) only applies to these.
+export const isBridge = f => f.hide === "c" && (f.op === "+" ? f.a < 10 && f.b < 10 && f.c > 10 : f.a > 10 && f.c < 10);
+
 export function helpPlusmin(f){
   const n = Math.max(f.a, f.c) > 10 ? 20 : 10, cells = Array(n).fill("");
   let hint = "";

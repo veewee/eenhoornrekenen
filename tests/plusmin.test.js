@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEVELS, levelFacts, helpPlusmin } from "../js/world-plusmin.js";
+import { LEVELS, levelFacts, helpPlusmin, isBridge } from "../js/world-plusmin.js";
 
 const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337 };
 
@@ -48,4 +48,19 @@ test("de hulp na een fout heeft altijd balkjes en een tip", () => {
     const html = helpPlusmin(f);
     assert.ok(html.includes('class="frames"') && html.includes('class="hint"'), f.key);
   }
+});
+
+test("elke oefening van over de brug is een brugoefening", () => {
+  for (const f of levelFacts("b20")) assert.ok(isBridge(f), f.key);
+});
+
+test("oefeningen zonder brug zijn geen brugoefening, ook niet die op 10 uitkomen", () => {
+  for (const id of ["v10", "p10", "m10", "x10", "z20"]) for (const f of levelFacts(id)) assert.ok(!isBridge(f), f.key);
+  for (const f of levelFacts("x10").filter(f => f.c === 10 || f.a === 10)) assert.ok(!isBridge(f), f.key);
+});
+
+test("alles tot 20 heeft dezelfde brugoefeningen als over de brug", () => {
+  const keys = id => levelFacts(id).filter(isBridge).map(f => f.key).sort();
+  assert.equal(keys("b20").length, 72);
+  assert.deepEqual(keys("a20"), keys("b20"));
 });
