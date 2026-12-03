@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   KEY_V1, KEY_V2, loadState, saveState, migrateV1, emptyState,
-  recordAttempt, buildQueue, tempoQueue, tempoKey, betterRecord, MAX_WEIGHT
+  recordAttempt, buildQueue, tempoQueue, tempoKey, betterRecord, MAX_WEIGHT, newBoat, boatSubmit
 } from "../js/core.js";
 
 function memoryStorage(init = {}) {
@@ -189,4 +189,46 @@ test("last blijft maximaal 3 bij gewone en bootje-pogingen door elkaar", () => {
   recordAttempt(stats, "k", false, 2000);
   recordAttempt(stats, "k", true, 8000, true);
   assert.deepEqual(stats.k.last, [{ ok: true, ms: 9000, boat: true }, { ok: false, ms: 2000 }, { ok: true, ms: 8000, boat: true }]);
+});
+
+const STEPS = [{ answer: 2 }, { answer: 3 }, { answer: 10 }, { answer: 13 }];
+function play(inputs){
+  let b = newBoat(STEPS);
+  const events = [], records = [];
+  for (const v of inputs) { const r = boatSubmit(b, v); b = r.b; events.push(r.event); if (r.record) records.push(r.record); }
+  return { b, events, records };
+}
+
+test("een foutloos bootje: vier stappen en één juiste poging", () => {
+  const { b, events, records } = play([2, 3, 10, 13]);
+  assert.deepEqual(events, ["next", "next", "next", "done"]);
+  assert.deepEqual(records, [{ ok: true }]);
+  assert.equal(b.faults, 0);
+  assert.equal(b.step, 4);
+});
+
+test("een fout in een stap: opnieuw proberen, het bootje telt als fout", () => {
+  const { b, events, records } = play([2, 4, 3, 10, 13]);
+  assert.deepEqual(events, ["next", "retry", "next", "next", "done"]);
+  assert.deepEqual(records, [{ ok: false }]);
+  assert.equal(b.faults, 1);
+});
+
+test("twee fouten in een stap: het getal wordt getoond en het bootje gaat verder", () => {
+  const { b, events } = play([5, 6]);
+  assert.deepEqual(events, ["retry", "reveal"]);
+  assert.equal(b.step, 1);
+  assert.deepEqual(b.shown, [0]);
+  assert.equal(b.tries, 0);
+});
+
+test("twee fouten in de laatste stap sluiten het bootje af", () => {
+  const { b, events } = play([2, 3, 10, 12, 14]);
+  assert.deepEqual(events.slice(-2), ["retry", "reveal-done"]);
+  assert.equal(b.step, 4);
+});
+
+test("fouten in verschillende stappen geven maar één poging", () => {
+  const { records } = play([1, 2, 4, 5, 10, 13]);
+  assert.deepEqual(records, [{ ok: false }]);
 });

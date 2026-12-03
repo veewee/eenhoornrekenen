@@ -270,6 +270,23 @@ export function stopSession(){
   S = null;
 }
 
+/* bootje: dezelfde foutregels als een gewone oefening, per stap */
+
+export const newBoat = steps => ({ answers: steps.map(s => s.answer), step: 0, tries: 0, faults: 0, shown: [] });
+
+// Only the first fault, or a clean finish, is recorded, so a boat counts once like a plain exercise.
+export function boatSubmit(b, value){
+  const last = b.step === b.answers.length - 1;
+  if (+value === b.answers[b.step]){
+    const nb = { ...b, step: b.step + 1, tries: 0 };
+    return { b: nb, event: last ? "done" : "next", record: last && b.faults === 0 ? { ok: true } : null };
+  }
+  const record = b.faults === 0 ? { ok: false } : null;
+  if (b.tries === 0) return { b: { ...b, tries: 1, faults: b.faults + 1 }, event: "retry", record };
+  const nb = { ...b, step: b.step + 1, tries: 0, faults: b.faults + 1, shown: b.shown.concat(b.step) };
+  return { b: nb, event: last ? "reveal-done" : "reveal", record };
+}
+
 /* opts: {world, queue, mode: "oefenen"|"tempo", seconds, riderHTML, onAnswer(fact, ok, ms), onEnd(result), onStop()} */
 export function startSession(opts){
   stopSession();
