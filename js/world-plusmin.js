@@ -46,6 +46,23 @@ export function boatSteps(f){
   ] };
 }
 
+// One grid for both rows, so the 10 lines up under "a op first". step 4 means done; shown lists revealed steps.
+export function boatHTML(f, { rest, steps }, step, input, shown){
+  const o = f.op === "+" ? "+" : MINUS;
+  const op = (cls = "") => `<span class="op${cls}">${o}</span>`;
+  const box = i => step > i ? `<span class="b ${shown.includes(i) ? "show" : "ok"}">${steps[i].answer}</span>`
+    : step === i ? `<span class="b act">${input}</span>` : '<span class="b"></span>';
+  return '<div class="boot">'
+    + `<span>${f.a}</span>${op()}<span>${f.b}</span><span class="op">=</span>`
+    + `<span>${f.a}</span>${op()}${box(0)}${op()}${box(1)}<span></span><span></span>`
+    + '<span class="hull"></span>'
+    + `<span class="r3 ten">${box(2)}</span>${op(" r3 c8")}`
+    + (step > 1 ? `<span class="r3 rest">${rest}</span>` : '<span class="r3 rest"><span class="b faint"></span></span>')
+    + `<span class="op r3 c10">=</span><span class="r3 c11">${box(3)}</span></div>`
+    + `<div class="steps">${steps.map((_, i) => `<i class="${step > i ? "ok" : step === i ? "act" : ""}"></i>`).join("")}</div>`
+    + (step < 4 ? `<p class="ask">${steps[step].ask}</p>` : "");
+}
+
 function cellsFor(f){
   const cells = Array(Math.max(f.a, f.c) > 10 ? 20 : 10).fill("");
   for (let i=0;i<f.a;i++) cells[i] = "p";

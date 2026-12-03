@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, plusmin } from "../js/world-plusmin.js";
+import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, boatHTML, plusmin } from "../js/world-plusmin.js";
 
 const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337 };
 
@@ -133,4 +133,43 @@ test("balkjes in een bootje tonen de weg naar 10 bij min", () => {
   assert.equal(count(html, "p"), 8);
   assert.equal(count(html, "x hl"), 4);
   assert.equal(count(html, "x"), 2);
+});
+
+const boatOf = key => { const f = fact(key); return [f, boatSteps(f)]; };
+
+test("bootje bij de eerste stap: actief vakje met de ingave, eerste bolletje actief", () => {
+  const [f, b] = boatOf("8+5c");
+  const html = boatHTML(f, b, 0, "2", []);
+  assert.match(html, /<span class="b act">2<\/span>/);
+  assert.deepEqual([...html.matchAll(/<i class="([^"]*)"><\/i>/g)].map(m => m[1]), ["act", "", "", ""]);
+  assert.match(html, /<p class="ask">Van 8 naar 10, hoeveel is dat\?<\/p>/);
+});
+
+test("de rest staat pas op de onderste rij als stap 2 klaar is", () => {
+  const [f, b] = boatOf("8+5c");
+  const before = boatHTML(f, b, 1, "", []);
+  assert.doesNotMatch(before, />3</);
+  assert.match(before, /<span class="b faint"><\/span>/);
+  const after = boatHTML(f, b, 2, "", []);
+  assert.equal([...after.matchAll(/<span class="b ok">(\d+)<\/span>/g)].map(m => m[1]).join(","), "2,3");
+  assert.match(after, /<span class="r3 rest">3<\/span>/);
+});
+
+test("een getoond vakje na twee fouten heeft zijn eigen stijl", () => {
+  const [f, b] = boatOf("8+5c");
+  assert.match(boatHTML(f, b, 1, "", [0]), /<span class="b show">2<\/span>/);
+});
+
+test("een min-bootje gebruikt het echte minteken", () => {
+  const [f, b] = boatOf("14-6c");
+  const html = boatHTML(f, b, 3, "", []);
+  assert.ok(html.includes("−"));
+  assert.doesNotMatch(html, />-</);
+});
+
+test("een klaar bootje heeft vier groene bolletjes", () => {
+  const [f, b] = boatOf("14-6c");
+  const html = boatHTML(f, b, 4, "", []);
+  assert.deepEqual([...html.matchAll(/<i class="([^"]*)"><\/i>/g)].map(m => m[1]), ["ok", "ok", "ok", "ok"]);
+  assert.doesNotMatch(html, /class="b act"/);
 });
