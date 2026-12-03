@@ -161,3 +161,32 @@ test("een v1-speler krijgt hulp aan en bootjes uit", () => {
   assert.equal(p.worlds.plusmin.hulp, true);
   assert.equal(p.worlds.plusmin.bootjes, false);
 });
+
+test("een juiste bootje-poging telt zonder tijd: het gewicht blijft gelijk", () => {
+  const stats = { k: { seen: 1, last: [], w: 3 } };
+  recordAttempt(stats, "k", true, 12000, true);
+  assert.equal(stats.k.w, 3);
+  assert.equal(stats.k.seen, 2);
+  assert.deepEqual(stats.k.last.at(-1), { ok: true, ms: 12000, boat: true });
+});
+
+test("een foute bootje-poging geeft +2, begrensd", () => {
+  const stats = { k: { seen: 0, last: [], w: MAX_WEIGHT - 1 } };
+  recordAttempt(stats, "k", false, 500, true);
+  assert.equal(stats.k.w, MAX_WEIGHT);
+});
+
+test("juiste bootjes maken een feit nooit gekend", () => {
+  const stats = { k: { seen: 0, last: [], w: 4 } };
+  for (let i = 0; i < 10; i++) recordAttempt(stats, "k", true, 1000, true);
+  assert.equal(stats.k.w, 4);
+});
+
+test("last blijft maximaal 3 bij gewone en bootje-pogingen door elkaar", () => {
+  const stats = {};
+  recordAttempt(stats, "k", true, 1000);
+  recordAttempt(stats, "k", true, 9000, true);
+  recordAttempt(stats, "k", false, 2000);
+  recordAttempt(stats, "k", true, 8000, true);
+  assert.deepEqual(stats.k.last, [{ ok: true, ms: 9000, boat: true }, { ok: false, ms: 2000 }, { ok: true, ms: 8000, boat: true }]);
+});

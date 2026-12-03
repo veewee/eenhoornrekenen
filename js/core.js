@@ -114,11 +114,12 @@ export function loadState(storage = globalThis.localStorage){
 
 /* statistieken en slim herhalen */
 
-export function recordAttempt(stats, key, ok, ms){
+// A boat is solved in steps, so its time says nothing about recall: only a fault moves the weight.
+export function recordAttempt(stats, key, ok, ms, boat = false){
   const s = stats[key] || (stats[key] = { seen: 0, last: [], w: 0 });
   s.seen++;
-  s.last = s.last.concat({ ok, ms: Math.round(ms) }).slice(-3);
-  const d = !ok ? 2 : ms > SLOW_MS ? 1 : ms < FAST_MS ? -1 : 0;
+  s.last = s.last.concat(boat ? { ok, ms: Math.round(ms), boat: true } : { ok, ms: Math.round(ms) }).slice(-3);
+  const d = !ok ? 2 : boat ? 0 : ms > SLOW_MS ? 1 : ms < FAST_MS ? -1 : 0;
   s.w = Math.max(0, Math.min(MAX_WEIGHT, s.w + d));
   return s;
 }
