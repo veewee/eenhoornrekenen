@@ -9,7 +9,7 @@ let ctx, viewId = null, gridOp = "x";
 
 const viewed = () => ctx.state.players.find(p => p.id === viewId) || ctx.state.players[0];
 const secs = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
-const resultText = r => `${r.ok ? "juist" : "fout"} in ${secs(r.ms)}`;
+export const resultText = r => `${r.ok ? "juist" : "fout"} ${r.boat ? "met een bootje" : "in " + secs(r.ms)}`;
 const STATUS_WORD = { vlot: "vlot", traag: "traag", fout: "fout", nog: "nog niet geoefend" };
 
 function status(st){
