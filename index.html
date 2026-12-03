@@ -111,6 +111,12 @@ h2{font-size:1.3rem;margin:18px 0 8px;font-weight:800}
   text-align:center;box-shadow:0 6px 0 var(--card-edge)
 }
 .card.shake{animation:shake .4s}
+.card{position:relative}
+.card.has-tools{padding-top:62px}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:8px;align-items:center}
+.tool{width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--card-edge);font-size:1.4rem;font-weight:800;color:var(--lilac);display:grid;place-items:center}
+.tool[aria-pressed="true"]{background:var(--lilac);border-color:var(--lilac);color:#fff}
+.bridge-mark{font-size:1.7rem;line-height:1}
 .eq{display:flex;justify-content:center;align-items:center;gap:.18em;font-size:clamp(3rem,15vw,4.6rem);font-weight:800;line-height:1}
 .eq .op{color:var(--lilac)}
 .slot{min-width:1.5em;padding:0 .12em;border:4px dashed var(--pink);border-radius:18px;background:var(--slot);color:var(--pink)}
@@ -415,6 +421,7 @@ input:focus-visible,select:focus-visible{outline:4px solid var(--blue);outline-o
   </div>
   <div class="streak" id="streak" aria-live="polite"></div>
   <div class="card" id="card">
+    <div class="tools" id="tools"></div>
     <div class="eq" id="eq" aria-live="polite"></div>
     <div class="feedback" id="feedback" aria-live="polite"></div>
     <div class="help" id="help" hidden></div>

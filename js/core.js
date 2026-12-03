@@ -261,6 +261,11 @@ export function initPlay(){
     else if (e.key === "Backspace") press("del");
     else if (e.key === "Enter") { e.preventDefault(); press("ok"); }
   });
+  $("#tools").addEventListener("click", e => {
+    if (!S || !e.target.closest(".tool")) return;
+    sfx("tap");
+    setHelp($("#help").hidden ? S.world.bars(cur(), { boat: !!S.bt }) : "");
+  });
   $("#stop").addEventListener("click", () => { const s = S; stopSession(); if (s) s.onStop(); });
 }
 
@@ -336,11 +341,27 @@ function updateTrack(){
   $("#count").textContent = `${Math.min(S.idx+1,n)}/${n}`;
 }
 
+function setHelp(html){
+  $("#help").hidden = !html;
+  if (html) $("#help").innerHTML = html;
+  const b = $("#tools .tool"); if (b) b.setAttribute("aria-pressed", !!html);
+}
+
+// The badge only hints that this one crosses ten; it is no button, because with bootjes off there is nothing to switch to.
+function renderTools(){
+  const help = S.hulp && !S.tempo && S.world.bars;
+  const bridge = help && !S.bt && S.world.boat && S.world.boat(cur());
+  $("#tools").innerHTML = (bridge ? '<span class="bridge-mark" role="img" aria-label="Oefening over de brug">⛵</span>' : "")
+    + (help ? '<button class="tool" aria-label="Hulp" aria-pressed="false">?</button>' : "");
+  $("#card").classList.toggle("has-tools", !!help);
+}
+
 function show(){
   S.input = ""; S.tries = 0; S.lock = false; S.shownAt = performance.now();
   S.bt = S.boat && !S.tempo && S.world.boat ? S.world.boat(cur()) : null;
   S.boatState = S.bt && newBoat(S.bt.steps);
   $("#eq").classList.toggle("boating", !!S.bt);
+  renderTools();
   $("#help").hidden = true; $("#feedback").textContent = cur().again ? "Deze ken je nu!" : "";
   renderEq(); updateTrack();
 }
@@ -380,7 +401,7 @@ function submitBoat(){
   if (event !== "next" && event !== "done"){
     S.streak = 0; $("#streak").textContent = "";
     shake(); sfx("bad");
-    $("#help").innerHTML = S.world.bars(f, { boat: true }); $("#help").hidden = false;
+    setHelp(S.world.bars(f, { boat: true }));
   }
   renderEq();
   if (event === "next"){ sfx("tap"); $("#feedback").textContent = ""; }
@@ -416,7 +437,7 @@ function submit(){
   } else {
     S.tries++; S.streak = 0; $("#streak").textContent = "";
     shake(); sfx("bad");
-    $("#help").innerHTML = S.world.help(f); $("#help").hidden = false;
+    setHelp(S.world.help(f));
     if (S.tries === 1){
       S.input = ""; renderEq();
       $("#feedback").textContent = "Bijna! Kijk naar de bolletjes en probeer nog eens.";
