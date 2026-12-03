@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LEVELS, levelFacts } from "../js/world-plusmin.js";
+import { readFileSync } from "node:fs";
+import { LEVELS, levelFacts, helpPlusmin } from "../js/world-plusmin.js";
 
 const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337 };
 
@@ -31,5 +32,20 @@ test("over de brug betekent echt over 10", () => {
   for (const f of levelFacts("b20")) {
     if (f.op === "+") assert.ok(f.a < 10 && f.b < 10 && f.c > 10, f.key);
     else assert.ok(f.a > 10 && f.c < 10, f.key);
+  }
+});
+
+// Pinned output of the help shown after a fault; the bootjes feature must leave it untouched.
+const HELP = JSON.parse(readFileSync(new URL("./help-plusmin.snapshot.json", import.meta.url), "utf8"));
+const factByKey = key => LEVELS.flatMap(l => levelFacts(l.id)).find(f => f.key === key);
+
+test("de hulp na een fout blijft letterlijk gelijk", () => {
+  for (const [key, html] of Object.entries(HELP)) assert.equal(helpPlusmin(factByKey(key)), html, key);
+});
+
+test("de hulp na een fout heeft altijd balkjes en een tip", () => {
+  for (const { id } of LEVELS) for (const f of levelFacts(id)) {
+    const html = helpPlusmin(f);
+    assert.ok(html.includes('class="frames"') && html.includes('class="hint"'), f.key);
   }
 });
