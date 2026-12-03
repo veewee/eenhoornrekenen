@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup bootjes v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky1:#BFE4FF; --sky2:#FFD3EC; --ink:#3B1C6B; --ink-soft:#6B4E99;
+  --card:#FFFFFF; --card-edge:#EBD3FF;
+  --pink:#FF4FA0; --mint:#1FCB9D; --sun:#FFC93C; --blue:#4DA8FF; --lilac:#A77BFF;
+  --key:#FFFFFF; --key-edge:#DCC2FF; --key-ink:#3B1C6B; --slot:#FFF0F8; --empty:#E9DDFB; --boat:#FFF6D6;
+}
+@media (prefers-color-scheme: dark){:root{
+  --sky1:#1C1350; --sky2:#4A1C6C; --ink:#FFF3FB; --ink-soft:#D7C4FF;
+  --card:#2C1E66; --card-edge:#5A3EA8; --key:#382680; --key-edge:#6A4CC4; --key-ink:#FFF3FB;
+  --slot:#3F2A88; --empty:#4A3596; --boat:#4B3A7A;}}
+*{box-sizing:border-box}
+html{background:linear-gradient(165deg,var(--sky1),var(--sky2));min-height:100%}
+body{margin:0;padding:24px;color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif}
+h1{margin:0 0 4px;font-size:2rem}
+.intro{max-width:980px;color:var(--ink-soft);font-weight:500;margin:0 0 20px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.shot{width:390px}
+.shot h3{margin:0 0 2px;font-size:1.15rem}
+.shot p.cap{margin:0 0 10px;color:var(--ink-soft);font-size:.95rem;line-height:1.3;min-height:3.9em}
+.phone{border:6px solid var(--ink);border-radius:34px;padding:14px 12px;background:linear-gradient(165deg,var(--sky1),var(--sky2))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.bar{display:flex;align-items:center;gap:10px}
+.stop{width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--card-edge);font-weight:800;flex:none}
+.track{position:relative;flex:1;height:48px}
+.rainbow{position:absolute;left:0;right:0;top:26px;height:10px;border-radius:8px;background:linear-gradient(90deg,var(--pink),var(--sun),var(--mint),var(--blue),var(--lilac));opacity:.85}
+.runner{position:absolute;top:-2px;left:30%;font-size:2rem}
+.castle{position:absolute;right:-4px;top:0;font-size:1.8rem}
+.count{font-weight:800;min-width:44px;text-align:right}
+.card{position:relative;margin-top:10px;background:var(--card);border:4px solid var(--card-edge);border-radius:28px;padding:66px 8px 12px;text-align:center;box-shadow:0 6px 0 var(--card-edge)}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.tool{position:relative;width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--card-edge);font-size:1.4rem;display:grid;place-items:center;font-weight:800;color:var(--lilac)}
+.tool.on{background:var(--lilac);border-color:var(--lilac);color:#fff}
+.tool.off{color:var(--ink-soft);opacity:.45}
+.tool.off span{filter:grayscale(1)}
+.tool.off::after{content:"";position:absolute;left:6px;right:6px;top:19px;height:4px;border-radius:2px;background:var(--ink-soft);transform:rotate(-45deg)}
+.eq{display:flex;justify-content:center;align-items:center;gap:.18em;font-size:3.6rem;font-weight:800;line-height:1}
+.eq .op{color:var(--lilac)}
+.slot{min-width:1.5em;padding:0 .12em;border:4px dashed var(--pink);border-radius:18px;background:var(--slot);color:var(--pink)}
+.feedback{min-height:1.4em;margin-top:10px;font-size:1.15rem;font-weight:700;color:var(--ink-soft)}
+.feedback.good{color:var(--mint)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.key{min-height:52px;border-radius:18px;font-size:1.6rem;font-weight:800;background:var(--key);color:var(--key-ink);border:3px solid var(--key-edge);box-shadow:0 4px 0 var(--key-edge)}
+.key.go{background:var(--mint);border-color:var(--mint);color:#fff;box-shadow:0 4px 0 #13a37d}
+.key.del{color:var(--ink-soft)}
+
+/* bootje: one grid so both rows share the same columns */
+.boot{display:inline-grid;grid-template-columns:repeat(11,auto);column-gap:3px;row-gap:0;align-items:center;justify-items:center;
+  font-size:1.8rem;font-weight:800;line-height:1}
+.boot .op{color:var(--lilac)}
+.boot .b{min-width:1.35em;height:1.35em;padding:0 .1em;display:grid;place-items:center;border-radius:12px;border:3px dashed var(--key-edge);font-size:.95em}
+.boot .b.act{border-color:var(--pink);background:var(--slot);color:var(--pink);border-width:4px}
+.boot .b.ok{border:3px solid var(--mint);color:var(--mint)}
+.boot .faint{opacity:.25}
+.boot .hull{grid-column:5 / 8;grid-row:2;justify-self:stretch;height:22px;margin:4px 2px 6px;
+  border:4px solid var(--sun);border-top:0;border-radius:0 0 26px 26px;background:var(--boat)}
+.boot .r3{grid-row:3}
+.boot .ten{grid-column:5 / 8}
+.steps{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.steps i{width:10px;height:10px;border-radius:50%;background:var(--empty)}
+.steps i.ok{background:var(--mint)} .steps i.act{background:var(--pink)}
+
+.top{display:flex;gap:10px;align-items:center}
+.round{width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--card-edge);font-size:1.4rem;display:grid;place-items:center;flex:none}
+.title{font-size:1.6rem;font-weight:800;margin:0}
+h2{font-size:1.25rem;margin:14px 0 6px;font-weight:800}
+.chips{display:flex;gap:10px}
+.chip{position:relative;flex:1;min-height:52px;padding:6px 10px;border-radius:16px;font-size:1.15rem;font-weight:800;background:var(--card);border:3px solid var(--card-edge)}
+.chip[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip.help[aria-pressed="true"]{background:var(--lilac);border-color:var(--lilac)}
+.chip .ic{display:inline-block;position:relative;margin-right:4px}
+.chip[aria-pressed="false"].help .ic{opacity:.5;filter:grayscale(1)}
+.chip[aria-pressed="false"].help .ic::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:3px;background:var(--ink-soft);transform:rotate(-45deg)}
+.small{color:var(--ink-soft);font-size:.9rem;margin:4px 0 0}
+.levels{display:flex;flex-direction:column;gap:8px}
+.level{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;text-align:left;background:var(--card);border:3px solid var(--card-edge);border-radius:18px;padding:8px 12px;box-shadow:0 4px 0 var(--card-edge)}
+.level .nr{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.2rem;color:#fff}
+.level b{display:block;font-size:1.1rem;line-height:1.15}
+.level small{color:var(--ink-soft);font-size:.85rem}
+.level .bt{font-size:1.2rem}
+.st{color:var(--sun);letter-spacing:1px} .st i{font-style:normal;opacity:.3}
+.frames{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.frame{display:grid;grid-template-columns:repeat(5,20px);gap:4px;padding:6px;border:3px solid var(--lilac);border-radius:12px}
+.cell{position:relative;width:20px;height:20px;border-radius:50%;background:var(--empty)}
+.cell.p{background:var(--pink)} .cell.m{background:var(--mint);box-shadow:0 0 0 3px var(--sun)} .cell.r{background:var(--mint);opacity:.35}
+.cell.x{background:var(--pink);opacity:.4} .cell.x::after{content:"";position:absolute;left:-2px;right:-2px;top:8px;height:4px;background:var(--ink);border-radius:2px;transform:rotate(-40deg)}
+.cell.x.hl{opacity:1;box-shadow:0 0 0 3px var(--sun)}
+.dir{margin:6px 0 0;font-weight:800;color:var(--ink-soft)}
+.note{margin-top:28px;max-width:980px;color:var(--ink-soft);font-weight:500}
+</style>
+</head>
+<body>
+<h1>Bootjes in Plus en min, versie 2</h1>
+<p class="intro">Alleen nog de bootjes met de streep. Beide rijen staan nu in hetzelfde rooster, zodat de 10 netjes onder 8 + 2 valt en alle cijfers even groot zijn. Hulp en bootjes zijn twee algemene schakelaars per speler.</p>
+<div class="row" id="row"></div>
+<p class="note">Bootjes gelden alleen voor oefeningen over de brug (niveau 6 en de brugoefeningen in niveau 7). Hulp, dus de balkjes, geldt voor alle niveaus. Een tik op een bootje-knopje dat aan staat, wisselt tijdens het spel tussen bootje en gewone oefening.</p>
+
+<script>
+const PAD = '<div class="pad">' + [1,2,3,4,5,6,7,8,9].map(n=>`<button class="key">${n}</button>`).join("") +
+  '<button class="key del">⌫</button><button class="key">0</button><button class="key go">✓</button></div>';
+const bar = c => `<div class="bar"><button class="stop">✕</button><div class="track"><div class="rainbow"></div><span class="runner">🦄</span><span class="castle">🏰</span></div><div class="count">${c}</div></div>`;
+const tools = (help, boat) => `<div class="tools">
+  <button class="tool ${help}" aria-label="Hulp"><span>?</span></button>
+  ${boat === null ? "" : `<button class="tool ${boat}" aria-label="Bootje"><span>⛵</span></button>`}</div>`;
+
+// step: 1 = first part, 2 = second part, 3 = the 10, 4 = answer, 5 = done
+function boot(a, op, b, p1, p2, step){
+  const o = op === "+" ? "+" : "−", ans = op === "+" ? a + b : a - b;
+  const box = (n, val) => step > n ? `<span class="b ok">${val}</span>` : step === n ? `<span class="b act"></span>` : `<span class="b"></span>`;
+  const later = (n, html) => step > n ? html : `<span class="faint">${html}</span>`;
+  return `<div class="boot">
+    <span>${a}</span><span class="op">${o}</span><span>${b}</span><span class="op">=</span>
+    <span>${a}</span><span class="op">${o}</span>${box(1,p1)}<span class="op">${o}</span>${box(2,p2)}<span></span><span></span>
+    <span class="hull"></span>
+    <span class="r3 ten">${box(3,10)}</span><span class="r3 op" style="grid-column:8">${o}</span>
+    <span class="r3" style="grid-column:9">${later(2, p2)}</span><span class="r3 op" style="grid-column:10">=</span>
+    <span class="r3" style="grid-column:11">${box(4,ans)}</span></div>
+    <div class="steps">${[1,2,3,4].map(n=>`<i class="${step>n?"ok":step===n?"act":""}"></i>`).join("")}</div>`;
+}
+// help inside a bootje: the dots show the way from the number to 10, the part to 10 gets a yellow ring
+function dots(a, op, b){
+  const cells = Array(20).fill("");
+  if (op === "+"){ for (let i=0;i<a;i++) cells[i]="p"; for (let i=a;i<10;i++) cells[i]="m"; for (let i=10;i<a+b;i++) cells[i]="r"; }
+  else { for (let i=0;i<a;i++) cells[i]="p"; for (let i=10;i<a;i++) cells[i]="x hl"; for (let i=a-b;i<10;i++) cells[i]="x"; }
+  return '<div class="frames">' + [0,1].map(f => '<div class="frame">' + cells.slice(f*10,f*10+10).map(c=>`<span class="cell ${c}"></span>`).join("") + "</div>").join("") +
+    "</div>";
+}
+const play = (count, help, boat, body, fb, good) =>
+  `<div class="phone">${bar(count)}<div class="card">${tools(help, boat)}${body}<div class="feedback ${good?"good":""}">${fb}</div></div>${PAD}</div>`;
+const plain = (a, o, b) => `<div class="eq"><span>${a}</span><span class="op">${o}</span><span>${b}</span><span class="op">=</span><span class="slot">&nbsp;</span></div>`;
+
+const world = `<div class="phone">
+  <div class="top"><button class="round">←</button><h2 class="title">Plus en min</h2></div>
+  <h2>Hoe wil je spelen?</h2>
+  <div class="chips"><button class="chip" aria-pressed="true">Oefenen</button><button class="chip" aria-pressed="false">Tempo</button></div>
+  <h2>Hulpjes</h2>
+  <div class="chips"><button class="chip help" aria-pressed="true"><span class="ic">?</span> Hulp</button><button class="chip help" aria-pressed="false"><span class="ic">⛵</span> Bootjes</button></div>
+  <p class="small">Bootjes uit betekent: vanbuiten.</p>
+  <h2>Welke oefeningen?</h2>
+  <div class="levels">
+    <div class="level"><span class="nr" style="background:var(--lilac)">5</span><span><b>Tot 20, zonder brug</b><small>13 + 4 en 17 − 5</small></span><span class="st">★★<i>★</i></span></div>
+    <div class="level"><span class="nr" style="background:var(--pink)">6</span><span><b>Tot 20, over de brug</b><small>8 + 5 en 13 − 6</small></span><span class="st">★<i>★★</i></span></div>
+    <div class="level"><span class="nr" style="background:var(--sun)">7</span><span><b>Alles tot 20</b><small>de grote uitdaging</small></span><span class="st"><i>★★★</i></span></div>
+  </div></div>`;
+
+const shots = [
+  ["1. Schakelaars op het wereldscherm", "Twee knoppen naast Oefenen en Tempo. Uit is grijs met een streep door het icoon. Hier: hulp aan, bootjes uit.", world],
+  ["2. Plus, stap 1 van 4", "Bootjes aan: een brugoefening opent meteen als bootje. Het roze vakje is aan de beurt, het klavier vult het.",
+    play("3/10", "", "on", boot(8,"+",5,2,3,1), "Van 8 naar 10, hoeveel is dat?")],
+  ["3. Plus, stap 3 van 4", "2 en 3 staan er. De 3 komt vanzelf mee naar de onderste rij. Nu wat in het bootje komt.",
+    play("3/10", "", "on", boot(8,"+",5,2,3,3), "Hoeveel is 8 + 2?")],
+  ["4. Plus, klaar", "Alles groen, daarna gaat het spel verder zoals nu na een juist antwoord.",
+    play("4/10", "", "on", boot(8,"+",5,2,3,5), "Super, 8 + 5 = 13!", true)],
+  ["5. Min, stap 2 van 4", "14 − 6 = 14 − 4 − 2. Stap 1 vroeg: van 14 naar 10, hoeveel is dat? Plus en min krijgen dus dezelfde eerste vraag.",
+    play("5/10", "", "on", boot(14,"-",6,4,2,2), "En hoeveel moet er nog af?")],
+  ["6. Min, stap 4 van 4", "Zelfde opbouw, onder de streep staat 10 − 2.",
+    play("5/10", "", "on", boot(14,"-",6,4,2,4), "Hoeveel is 10 − 2?")],
+  ["7. Bootje en hulp samen, plus", "Hulp aan in een bootje: de balkjes tonen de weg van 8 naar 10, met een gele ring rond de stukjes die erbij moeten.",
+    play("3/10", "on", "on", boot(8,"+",5,2,3,1) + dots(8,"+",5), "Van 8 naar 10, hoeveel is dat?")],
+  ["8. Bootje en hulp samen, min", "Zelfde vraag bij min: van 14 naar 10. De 4 die eraf gaan hebben een gele ring, de rest van de 6 is lichter doorgestreept.",
+    play("5/10", "on", "on", boot(14,"-",6,4,2,1) + dots(14,"-",6), "Van 14 naar 10, hoeveel is dat?")],
+  ["9. Beide uit", "Hulp en bootjes uit: de knopjes blijven zichtbaar maar grijs met een streep, en doen niets.",
+    play("6/10", "off", "off", plain(13,"−",6), "&nbsp;")],
+  ["10. Bootjes aan, maar geen brug", "Bij 12 + 5 is er geen bootje nodig, dus het knopje verdwijnt.",
+    play("7/10", "", null, plain(12,"+",5), "&nbsp;")]
+];
+document.getElementById("row").innerHTML = shots.map(([t,c,h]) => `<div class="shot"><h3>${t}</h3><p class="cap">${c}</p>${h}</div>`).join("");
+</script>
+</body>
+</html>
