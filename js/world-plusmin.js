@@ -66,7 +66,6 @@ export function boatHTML(f, { rest, steps }, step, input, shown){
     + `<span class="r3 ten">${box(2)}</span>${op(" r3 c8")}`
     + (step > 1 ? `<span class="r3 rest">${rest}</span>` : '<span class="r3 rest"><span class="b faint"></span></span>')
     + `<span class="op r3 c10">=</span><span class="r3 c11">${box(3)}</span></div>`
-    + `<div class="steps">${steps.map((_, i) => `<i class="${step > i ? "ok" : step === i ? "act" : ""}"></i>`).join("")}</div>`
     + (step < 4 ? `<p class="ask">${steps[step].ask}</p>` : "");
 }
 

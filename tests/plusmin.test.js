@@ -137,11 +137,11 @@ test("balkjes in een bootje tonen de weg naar 10 bij min", () => {
 
 const boatOf = key => { const f = fact(key); return [f, boatSteps(f)]; };
 
-test("bootje bij de eerste stap: actief vakje met de ingave, eerste bolletje actief", () => {
+test("bootje bij de eerste stap: actief vakje met de ingave, zonder stapbolletjes", () => {
   const [f, b] = boatOf("8+5c");
   const html = boatHTML(f, b, 0, "2", []);
   assert.match(html, /<span class="b act">2<\/span>/);
-  assert.deepEqual([...html.matchAll(/<i class="([^"]*)"><\/i>/g)].map(m => m[1]), ["act", "", "", ""]);
+  assert.doesNotMatch(html, /class="steps"/);
   assert.match(html, /<p class="ask">Van 8 naar 10, hoeveel is dat\?<\/p>/);
 });
 
@@ -167,10 +167,10 @@ test("een min-bootje gebruikt het echte minteken", () => {
   assert.doesNotMatch(html, />-</);
 });
 
-test("een klaar bootje heeft vier groene bolletjes", () => {
+test("een klaar bootje heeft vier groene vakjes", () => {
   const [f, b] = boatOf("14-6c");
   const html = boatHTML(f, b, 4, "", []);
-  assert.deepEqual([...html.matchAll(/<i class="([^"]*)"><\/i>/g)].map(m => m[1]), ["ok", "ok", "ok", "ok"]);
+  assert.equal((html.match(/class="b ok"/g) || []).length, 4);
   assert.doesNotMatch(html, /class="b act"/);
 });
 
