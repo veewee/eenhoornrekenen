@@ -34,6 +34,18 @@ export function levelFacts(id){
 // Crossing ten: the boat strategy (first to 10, then the rest) only applies to these.
 export const isBridge = f => f.hide === "c" && (f.op === "+" ? f.a < 10 && f.b < 10 && f.c > 10 : f.a > 10 && f.c < 10);
 
+// Always split the second number, as in class: 5 + 8 is 5 + 5 + 3, never turned around.
+export function boatSteps(f){
+  const plus = f.op === "+", o = plus ? "+" : MINUS;
+  const first = plus ? 10 - f.a : f.a - 10, rest = f.b - first;
+  return { first, rest, steps: [
+    { answer: first, ask: `Van ${f.a} naar 10, hoeveel is dat?` },
+    { answer: rest, ask: plus ? "Hoeveel blijft er over?" : "En hoeveel moet er nog af?" },
+    { answer: 10, ask: `Hoeveel is ${f.a} ${o} ${first}?` },
+    { answer: f.c, ask: `Hoeveel is 10 ${o} ${rest}?` }
+  ] };
+}
+
 export function helpPlusmin(f){
   const n = Math.max(f.a, f.c) > 10 ? 20 : 10, cells = Array(n).fill("");
   let hint = "";
@@ -63,5 +75,6 @@ export const plusmin = {
   name: "Plus en min",
   levels: LEVELS,
   facts: cfg => levelFacts(cfg.level),
-  help: helpPlusmin
+  help: helpPlusmin,
+  boat: f => isBridge(f) ? boatSteps(f) : null
 };

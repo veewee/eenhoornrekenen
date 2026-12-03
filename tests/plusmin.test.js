@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEVELS, levelFacts, helpPlusmin, isBridge } from "../js/world-plusmin.js";
+import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, plusmin } from "../js/world-plusmin.js";
 
 const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337 };
 
@@ -63,4 +63,50 @@ test("alles tot 20 heeft dezelfde brugoefeningen als over de brug", () => {
   const keys = id => levelFacts(id).filter(isBridge).map(f => f.key).sort();
   assert.equal(keys("b20").length, 72);
   assert.deepEqual(keys("a20"), keys("b20"));
+});
+
+const fact = key => LEVELS.flatMap(l => levelFacts(l.id)).find(f => f.key === key);
+
+test("8 + 5 als bootje: eerst naar 10, dan de rest", () => {
+  const b = boatSteps(fact("8+5c"));
+  assert.equal(b.first, 2);
+  assert.equal(b.rest, 3);
+  assert.deepEqual(b.steps, [
+    { answer: 2, ask: "Van 8 naar 10, hoeveel is dat?" },
+    { answer: 3, ask: "Hoeveel blijft er over?" },
+    { answer: 10, ask: "Hoeveel is 8 + 2?" },
+    { answer: 13, ask: "Hoeveel is 10 + 3?" }
+  ]);
+});
+
+test("5 + 8 wordt niet omgedraaid", () => {
+  const b = boatSteps(fact("5+8c"));
+  assert.deepEqual(b.steps.map(s => s.answer), [5, 3, 10, 13]);
+  assert.equal(b.steps[0].ask, "Van 5 naar 10, hoeveel is dat?");
+  assert.equal(b.steps[2].ask, "Hoeveel is 5 + 5?");
+});
+
+test("14 − 6 als bootje: eerst terug naar 10", () => {
+  const b = boatSteps(fact("14-6c"));
+  assert.deepEqual(b.steps, [
+    { answer: 4, ask: "Van 14 naar 10, hoeveel is dat?" },
+    { answer: 2, ask: "En hoeveel moet er nog af?" },
+    { answer: 10, ask: "Hoeveel is 14 − 4?" },
+    { answer: 8, ask: "Hoeveel is 10 − 2?" }
+  ]);
+});
+
+test("elk bootje splitst het tweede getal in twee echte stukken", () => {
+  for (const f of levelFacts("b20")) {
+    const { first, rest, steps } = boatSteps(f);
+    assert.ok(first > 0 && rest > 0 && first + rest === f.b, f.key);
+    assert.equal(f.op === "+" ? f.a + first : f.a - first, 10, f.key);
+    assert.equal(steps[2].answer, 10, f.key);
+    assert.equal(steps[3].answer, f.c, f.key);
+  }
+});
+
+test("de wereld geeft alleen een bootje bij een brugoefening", () => {
+  assert.equal(plusmin.boat(fact("13+4c")), null);
+  assert.equal(plusmin.boat(fact("8+5c")).steps.length, 4);
 });
