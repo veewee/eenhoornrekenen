@@ -46,29 +46,52 @@ export function boatSteps(f){
   ] };
 }
 
-export function helpPlusmin(f){
-  const n = Math.max(f.a, f.c) > 10 ? 20 : 10, cells = Array(n).fill("");
-  let hint = "";
+function cellsFor(f){
+  const cells = Array(Math.max(f.a, f.c) > 10 ? 20 : 10).fill("");
   for (let i=0;i<f.a;i++) cells[i] = "p";
-  if (f.op === "+"){
-    if (f.hide === "b") hint = "Hoeveel lege vakjes zijn er nog?";
-    else {
-      for (let i=f.a;i<f.a+f.b;i++) cells[i] = "m";
-      const big = Math.max(f.a,f.b), small = Math.min(f.a,f.b);
-      if (f.c > 10 && big < 10){ const fill = 10 - big; hint = (f.a < f.b ? `Draai om: ${big} + ${small}. ` : "") + `${big} + ${fill} = 10, en dan nog ${small-fill} erbij.`; }
-      else if (f.c > 10) hint = `Kijk naar de eenheden: ${big%10} + ${small}.`;
-      else hint = "Hoeveel zijn het er samen?";
-    }
-  } else {
-    for (let i=f.a-f.b;i<f.a;i++) cells[i] = "x";
-    if (f.a > 10 && f.c < 10){ const s = f.a - 10; hint = `${f.a} ${MINUS} ${s} = 10, en dan nog ${f.b-s} eraf.`; }
-    else if (f.a > 10) hint = `Kijk naar de eenheden: ${f.a%10} ${MINUS} ${f.b}.`;
-    else hint = "Hoeveel blijven er over?";
-  }
-  let html = '<div class="frames">';
-  for (let fr=0; fr<n/10; fr++){ html += '<div class="frame">' + cells.slice(fr*10, fr*10+10).map(c => `<span class="cell ${c}"></span>`).join("") + "</div>"; }
-  return html + `</div><p class="hint">${hint}</p>`;
+  if (f.op === "+"){ if (f.hide !== "b") for (let i=f.a;i<f.a+f.b;i++) cells[i] = "m"; }
+  else for (let i=f.a-f.b;i<f.a;i++) cells[i] = "x";
+  return cells;
 }
+
+// Inside a boat the ring marks the part that goes to 10 (filled up for plus, taken away for minus).
+function boatCellsFor(f){
+  const cells = Array(20).fill("");
+  if (f.op === "+"){
+    for (let i=0;i<f.a;i++) cells[i] = "p";
+    for (let i=f.a;i<10;i++) cells[i] = "m hl";
+    for (let i=10;i<f.c;i++) cells[i] = "m r";
+  } else {
+    for (let i=0;i<f.c;i++) cells[i] = "p";
+    for (let i=f.c;i<10;i++) cells[i] = "x";
+    for (let i=10;i<f.a;i++) cells[i] = "x hl";
+  }
+  return cells;
+}
+
+function framesHTML(cells){
+  let html = '<div class="frames">';
+  for (let fr=0; fr<cells.length/10; fr++){ html += '<div class="frame">' + cells.slice(fr*10, fr*10+10).map(c => `<span class="cell ${c}"></span>`).join("") + "</div>"; }
+  return html + "</div>";
+}
+
+function hintFor(f){
+  if (f.op === "+"){
+    if (f.hide === "b") return "Hoeveel lege vakjes zijn er nog?";
+    const big = Math.max(f.a,f.b), small = Math.min(f.a,f.b);
+    if (f.c > 10 && big < 10){ const fill = 10 - big; return (f.a < f.b ? `Draai om: ${big} + ${small}. ` : "") + `${big} + ${fill} = 10, en dan nog ${small-fill} erbij.`; }
+    if (f.c > 10) return `Kijk naar de eenheden: ${big%10} + ${small}.`;
+    return "Hoeveel zijn het er samen?";
+  }
+  if (f.a > 10 && f.c < 10){ const s = f.a - 10; return `${f.a} ${MINUS} ${s} = 10, en dan nog ${f.b-s} eraf.`; }
+  if (f.a > 10) return `Kijk naar de eenheden: ${f.a%10} ${MINUS} ${f.b}.`;
+  return "Hoeveel blijven er over?";
+}
+
+export const helpPlusmin = f => framesHTML(cellsFor(f)) + `<p class="hint">${hintFor(f)}</p>`;
+
+// The dots on request: no hint, because the hint gives the answer away.
+export const bars = (f, { boat = false } = {}) => framesHTML(boat && isBridge(f) ? boatCellsFor(f) : cellsFor(f));
 
 export const plusmin = {
   id: "plusmin",
@@ -76,5 +99,6 @@ export const plusmin = {
   levels: LEVELS,
   facts: cfg => levelFacts(cfg.level),
   help: helpPlusmin,
+  bars,
   boat: f => isBridge(f) ? boatSteps(f) : null
 };

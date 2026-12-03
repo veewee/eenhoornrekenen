@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, plusmin } from "../js/world-plusmin.js";
+import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, plusmin } from "../js/world-plusmin.js";
 
 const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337 };
 
@@ -109,4 +109,28 @@ test("elk bootje splitst het tweede getal in twee echte stukken", () => {
 test("de wereld geeft alleen een bootje bij een brugoefening", () => {
   assert.equal(plusmin.boat(fact("13+4c")), null);
   assert.equal(plusmin.boat(fact("8+5c")).steps.length, 4);
+});
+
+const cellsOf = html => [...html.matchAll(/class="cell ([^"]*)"/g)].map(m => m[1]);
+const count = (html, cls) => cellsOf(html).filter(c => c === cls).length;
+
+test("balkjes op vraag zijn de balkjes van na een fout, zonder tip", () => {
+  for (const { id } of LEVELS) for (const f of levelFacts(id)) {
+    assert.equal(bars(f), helpPlusmin(f).replace(/<p class="hint">.*<\/p>$/, ""), f.key);
+  }
+});
+
+test("balkjes in een bootje tonen de weg naar 10 bij plus", () => {
+  const html = bars(fact("8+5c"), { boat: true });
+  assert.equal(count(html, "p"), 8);
+  assert.equal(count(html, "m hl"), 2);
+  assert.equal(count(html, "m r"), 3);
+  assert.ok(!html.includes("hint"));
+});
+
+test("balkjes in een bootje tonen de weg naar 10 bij min", () => {
+  const html = bars(fact("14-6c"), { boat: true });
+  assert.equal(count(html, "p"), 8);
+  assert.equal(count(html, "x hl"), 4);
+  assert.equal(count(html, "x"), 2);
 });
