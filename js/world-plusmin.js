@@ -127,10 +127,29 @@ function hintFor(f){
   return "Hoeveel blijven er over?";
 }
 
-export const helpPlusmin = f => framesHTML(cellsFor(f)) + `<p class="hint">${hintFor(f)}</p>`;
+// Tens green, units yellow, as the homework colours them. Whole tens are one block, a number with units splits its digits.
+export const numHTML = n => n % 10 === 0 ? `<span class="tn">${n}</span>`
+  : n < 10 ? `<span class="en">${n}</span>`
+  : `<span class="tn">${Math.floor(n / 10)}</span><span class="en">${n % 10}</span>`;
+
+// No sentence on purpose: the child does not read fluently yet. For minus the removed rods or dots are crossed out.
+function tensHTML(f){
+  const group = (n, rodsOut = 0, dotsOut = 0) => {
+    const r = Math.floor(n / 10), d = n % 10, mark = (i, total, out) => i >= total - out ? " x" : "";
+    return '<div class="tgrp">'
+      + Array.from({ length: r }, (_, i) => `<span class="rod${mark(i, r, rodsOut)}"></span>`).join("")
+      + Array.from({ length: d }, (_, i) => `<span class="dot${mark(i, d, dotsOut)}"></span>`).join("")
+      + "</div>";
+  };
+  const o = f.op === "+" ? "+" : MINUS;
+  const blocks = f.op === "+" ? group(f.a) + group(f.b) : f.b < 10 ? group(f.a, 0, f.b) : group(f.a, f.b / 10, 0);
+  return `<p class="tesum">${numHTML(f.a)} ${o} ${numHTML(f.b)}</p><div class="blocks">${blocks}</div>`;
+}
+
+export const helpPlusmin = f => f.tens ? tensHTML(f) : framesHTML(cellsFor(f)) + `<p class="hint">${hintFor(f)}</p>`;
 
 // The dots on request: no hint, because the hint gives the answer away.
-export const bars = (f, { boat = false } = {}) => framesHTML(boat && isBridge(f) ? boatCellsFor(f) : cellsFor(f));
+export const bars = (f, { boat = false } = {}) => f.tens ? tensHTML(f) : framesHTML(boat && isBridge(f) ? boatCellsFor(f) : cellsFor(f));
 
 export const plusmin = {
   id: "plusmin",

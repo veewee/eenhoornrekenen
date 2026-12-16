@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { maxDigitsFor } from "../js/core.js";
-import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, boatHTML, plusmin, MIXED, countsForStars } from "../js/world-plusmin.js";
+import { numHTML, LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, boatHTML, plusmin, MIXED, countsForStars } from "../js/world-plusmin.js";
 
 const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337, t100: 738 };
 
@@ -47,7 +47,8 @@ test("de hulp na een fout blijft letterlijk gelijk", () => {
 test("de hulp na een fout heeft altijd balkjes en een tip", () => {
   for (const { id } of LEVELS) for (const f of levelFacts(id)) {
     const html = helpPlusmin(f);
-    assert.ok(html.includes('class="frames"') && html.includes('class="hint"'), f.key);
+    if (f.tens) assert.ok(html.includes('class="blocks"'), f.key);
+    else assert.ok(html.includes('class="frames"') && html.includes('class="hint"'), f.key);
   }
 });
 
@@ -225,4 +226,40 @@ test("alleen plus en alleen min in t100", () => {
 
 test("het antwoord 100 vraagt drie cijfers", () => {
   assert.equal(maxDigitsFor([levelFacts("t100").find(f => f.key === "60+40c")], false), 3);
+});
+
+test("getallen krijgen kleur: tientallen groen, eenheden geel", () => {
+  assert.equal(numHTML(70), '<span class="tn">70</span>');
+  assert.equal(numHTML(3), '<span class="en">3</span>');
+  assert.equal(numHTML(76), '<span class="tn">7</span><span class="en">6</span>');
+  assert.equal(numHTML(100), '<span class="tn">100</span>');
+});
+
+const rods = html => (html.match(/class="rod[ "]/g) || []).length;
+const dots = html => (html.match(/class="dot[ "]/g) || []).length;
+
+test("de hulp bij t100 tekent staafjes van tien en bolletjes, zonder zin", () => {
+  const min = helpPlusmin(fact("76-6c"));
+  assert.ok(min.includes('class="blocks"') && min.includes('class="tesum"') && !min.includes('class="hint"'));
+  assert.equal(rods(min), 7);
+  assert.equal(dots(min), 6);
+  assert.equal((min.match(/class="dot x"/g) || []).length, 6);
+  const tens = helpPlusmin(fact("60+40c"));
+  assert.equal(rods(tens), 10);
+  assert.equal(dots(tens), 0);
+  assert.equal((tens.match(/class="tgrp"/g) || []).length, 2);
+  const mixed = helpPlusmin(fact("3+80c"));
+  assert.equal(rods(mixed), 8);
+  assert.equal(dots(mixed), 3);
+  assert.equal((helpPlusmin(fact("100-40c")).match(/class="rod x"/g) || []).length, 4);
+});
+
+test("bars en hulp zijn gelijk voor t100 en bevatten geen rommel", () => {
+  for (const f of levelFacts("t100")) {
+    const html = helpPlusmin(f);
+    assert.equal(bars(f), html, f.key);
+    assert.equal(bars(f, { boat: true }), html, f.key);
+    assert.ok(!/undefined|NaN/.test(html), f.key);
+    assert.ok(rods(html) <= 10 && dots(html) <= 18, f.key);
+  }
 });
