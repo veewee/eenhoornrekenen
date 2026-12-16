@@ -263,3 +263,9 @@ test("bars en hulp zijn gelijk voor t100 en bevatten geen rommel", () => {
     assert.ok(rods(html) <= 10 && dots(html) <= 18, f.key);
   }
 });
+
+test("tiental + tiental weegt in t100 zwaar genoeg: ongeveer een derde van de plus-oefeningen, zoals op het huiswerk", () => {
+  const plus = plusmin.facts({ level: "t100", ops: "+" });
+  const share = plus.filter(f => f.a % 10 === 0 && f.b % 10 === 0).reduce((s, f) => s + f.w, 0) / plus.reduce((s, f) => s + f.w, 0);
+  assert.ok(share > 0.33 && share < 0.4, String(share));
+});

@@ -33,7 +33,7 @@ export function levelFacts(id){
   const t100 = () => {
     const add = (a, op, b, w) => { const f = fact(a, op, b, "c", w); f.tens = true; out.push(f); };
     for (let ta=10; ta<=90; ta+=10){
-      for (let tb=10; ta+tb<=100; tb+=10) add(ta, "+", tb, 1);
+      for (let tb=10; ta+tb<=100; tb+=10) add(ta, "+", tb, 2);
       for (let e=1; e<=9; e++){ add(ta, "+", e, 1); add(e, "+", ta, 1); }
     }
     for (let ta=20; ta<=100; ta+=10) for (let tb=10; tb<ta; tb+=10) add(ta, "-", tb, 1);
