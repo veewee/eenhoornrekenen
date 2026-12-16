@@ -1,6 +1,6 @@
 # Eenhoornrekenen
 
-Rekenspel als PWA voor een kind in de lagere school, gespeeld op een Android-gsm. Twee werelden: Plus en min (zeven niveaus tot 20) en Tafels (0 tot 10, maal en delen). Er wordt echt mee gespeeld, dus opgeslagen voortgang mag nooit verloren gaan.
+Rekenspel als PWA voor een kind in de lagere school, gespeeld op een Android-gsm. Twee werelden: Plus en min (acht niveaus, zeven tot 20 en één tot 100) en Tafels (0 tot 10, maal en delen). Er wordt echt mee gespeeld, dus opgeslagen voortgang mag nooit verloren gaan.
 
 ## Randvoorwaarden
 
@@ -14,7 +14,7 @@ Rekenspel als PWA voor een kind in de lagere school, gespeeld op een Android-gsm
 
 - `index.html`: alleen markup en CSS, laadt `js/app.js` als module.
 - `js/core.js`: opslag en migratie, profielen, statistieken en gewichten, wachtrijen, tempo-record, geluid, effecten, klavier, sessie-engine (oefenen en tempo). Top-level code raakt geen DOM, zodat Node het kan importeren.
-- `js/world-plusmin.js`, `js/world-tafels.js`: een wereld levert `facts(config)`, `help(fact)` (HTML bij een fout) en per feit een `key`. Een wereld met `bars(fact)` (balkjes of groepjes zonder tip) krijgt het vraagteken. Plus en min heeft daarnaast `LEVELS`, `bars(fact, {boat})` (balkjes zonder tip, voor het vraagteken), `boat(fact)` (de stappen van een bootje, of `null` als het geen brugoefening is) en `boatHTML`.
+- `js/world-plusmin.js`, `js/world-tafels.js`: een wereld levert `facts(config)`, `help(fact)` (HTML bij een fout) en per feit een `key`. Een wereld met `bars(fact)` (balkjes of groepjes zonder tip) krijgt het vraagteken. Plus en min heeft daarnaast `LEVELS`, `bars(fact, {boat})` (balkjes zonder tip, voor het vraagteken), `boat(fact)` (de stappen van een bootje, of `null` als het geen brugoefening is) en `boatHTML`. Niveau `t100` (tientallen en eenheden tot 100, plus en min, zonder brug) zet `tens: true` op zijn feiten; die krijgen als hulp en als vraagteken hetzelfde: het gekleurde getal (tientallen groen, eenheden geel) en groene staafjes van tien met gele bolletjes, zonder zin.
 - `js/app.js`: schermen en verloop (spelers, startscherm, werelden, eindscherm, badges, records).
 - `js/parent.js`: ouderscherm, open door het tandwiel 2 seconden in te drukken.
 - `js/rewards.js`: glitters, kans op een nieuwe eenhoorn, catalogus van spulletjes, kopen en aankleden, `uniHTML` (tekent een eenhoorn met outfit). Puur, zonder DOM.
