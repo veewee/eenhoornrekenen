@@ -138,7 +138,7 @@ function tensHTML(f){
     const r = Math.floor(n / 10), d = n % 10, mark = (i, total, out) => i >= total - out ? " x" : "";
     return '<div class="tgrp">'
       + Array.from({ length: r }, (_, i) => `<span class="rod${mark(i, r, rodsOut)}"></span>`).join("")
-      + Array.from({ length: d }, (_, i) => `<span class="dot${mark(i, d, dotsOut)}"></span>`).join("")
+      + Array.from({ length: d }, (_, i) => `<span class="bol${mark(i, d, dotsOut)}"></span>`).join("")
       + "</div>";
   };
   const o = f.op === "+" ? "+" : MINUS;

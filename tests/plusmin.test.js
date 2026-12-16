@@ -236,14 +236,14 @@ test("getallen krijgen kleur: tientallen groen, eenheden geel", () => {
 });
 
 const rods = html => (html.match(/class="rod[ "]/g) || []).length;
-const dots = html => (html.match(/class="dot[ "]/g) || []).length;
+const dots = html => (html.match(/class="bol[ "]/g) || []).length;
 
 test("de hulp bij t100 tekent staafjes van tien en bolletjes, zonder zin", () => {
   const min = helpPlusmin(fact("76-6c"));
   assert.ok(min.includes('class="blocks"') && min.includes('class="tesum"') && !min.includes('class="hint"'));
   assert.equal(rods(min), 7);
   assert.equal(dots(min), 6);
-  assert.equal((min.match(/class="dot x"/g) || []).length, 6);
+  assert.equal((min.match(/class="bol x"/g) || []).length, 6);
   const tens = helpPlusmin(fact("60+40c"));
   assert.equal(rods(tens), 10);
   assert.equal(dots(tens), 0);
