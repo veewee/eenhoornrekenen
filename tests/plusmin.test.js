@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { maxDigitsFor } from "../js/core.js";
 import { LEVELS, levelFacts, helpPlusmin, isBridge, boatSteps, bars, boatHTML, plusmin, MIXED, countsForStars } from "../js/world-plusmin.js";
 
-const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337 };
+const EXPECTED = { v10: 11, p10: 65, m10: 65, x10: 130, z20: 135, b20: 72, a20: 337, t100: 738 };
 
 test("elk niveau levert het verwachte aantal feiten", () => {
   assert.deepEqual(LEVELS.map(l => l.id), Object.keys(EXPECTED));
@@ -17,7 +18,7 @@ test("feiten zijn uniek, niet negatief en rekenkundig juist", () => {
     for (const f of facts) {
       for (const v of [f.a, f.b, f.c]) assert.ok(v >= 0, `${id}: negatief in ${f.key}`);
       assert.equal(f.c, f.op === "+" ? f.a + f.b : f.a - f.b, f.key);
-      assert.ok(f.c <= 20, f.key);
+      assert.ok(f.c <= (id === "t100" ? 100 : 20), f.key);
       assert.ok(f.w > 0, f.key);
     }
   }
@@ -182,7 +183,7 @@ test("alleen plus of alleen min filtert de gemengde niveaus", () => {
     assert.ok(min.length && min.every(f => f.op === "-"), level);
     assert.equal(plus.length + min.length, all.length, level);
   }
-  assert.deepEqual(MIXED, ["x10", "z20", "b20", "a20"]);
+  assert.deepEqual(MIXED, ["x10", "z20", "b20", "a20", "t100"]);
 });
 
 test("niveaus met maar één bewerking negeren de keuze", () => {
@@ -198,4 +199,30 @@ test("sterren tellen alleen met plus en min samen, of op een niveau met één be
   assert.equal(countsForStars({ level: "b20", ops: "+" }), false);
   assert.equal(countsForStars({ level: "p10", ops: "-" }), true);
   assert.equal(countsForStars({ level: "a20" }), true);
+});
+
+test("t100 telt tientallen en eenheden zonder brug", () => {
+  const facts = levelFacts("t100"), keys = facts.map(f => f.key);
+  for (const f of facts) {
+    assert.equal(f.tens, true, f.key);
+    assert.equal(f.hide, "c", f.key);
+    assert.equal(isBridge(f), false, f.key);
+    assert.equal(plusmin.boat(f), null, f.key);
+    const unitsA = f.a % 10, unitsB = f.b % 10;
+    assert.ok(!(unitsA && unitsB && f.b >= 10), `rekenen binnen de eenheden: ${f.key}`);
+  }
+  assert.ok(keys.includes("76-70c") && keys.includes("13-10c") && keys.includes("60+40c"));
+});
+
+test("alleen plus en alleen min in t100", () => {
+  const plus = plusmin.facts({ level: "t100", ops: "+" }), min = plusmin.facts({ level: "t100", ops: "-" });
+  assert.equal(plus.length, 207);
+  assert.equal(min.length, 531);
+  assert.ok(plus.every(f => f.op === "+") && min.every(f => f.op === "-"));
+  assert.equal(countsForStars({ level: "t100", ops: "+-" }), true);
+  assert.equal(countsForStars({ level: "t100", ops: "+" }), false);
+});
+
+test("het antwoord 100 vraagt drie cijfers", () => {
+  assert.equal(maxDigitsFor([levelFacts("t100").find(f => f.key === "60+40c")], false), 3);
 });

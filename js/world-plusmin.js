@@ -7,14 +7,15 @@ export const LEVELS = [
   {id:"x10", name:"Plus en min tot 10", ex:"door elkaar", col:"var(--blue)"},
   {id:"z20", name:"Tot 20, zonder brug", ex:"13 + 4 en 17 " + MINUS + " 5", col:"var(--lilac)"},
   {id:"b20", name:"Tot 20, over de brug", ex:"8 + 5 en 13 " + MINUS + " 6", col:"var(--pink)"},
-  {id:"a20", name:"Alles tot 20", ex:"de grote uitdaging", col:"var(--sun)"}
+  {id:"a20", name:"Alles tot 20", ex:"de grote uitdaging", col:"var(--sun)"},
+  {id:"t100", name:"Tot 100, tientallen en eenheden", ex:"20 + 50 en 76 " + MINUS + " 6", col:"var(--mint)"}
 ];
 
 // The key format a+op+b+hide is what v1 stored its hard weights under; keep it so migrated weights still match.
 function fact(a, op, b, hide, w){ const c = op === "+" ? a + b : a - b; return {a, op, b, c, hide:hide||"c", w:w||1, key:a+op+b+(hide||"c")}; }
 
 // Levels that mix plus and minus; only these follow the "+", "-" or "+-" choice.
-export const MIXED = ["x10", "z20", "b20", "a20"];
+export const MIXED = ["x10", "z20", "b20", "a20", "t100"];
 const onlyOps = cfg => MIXED.includes(cfg.level) && (cfg.ops === "+" || cfg.ops === "-");
 
 // A level's stars mean the whole level, so a round with only plus or only minus does not earn them.
@@ -28,18 +29,33 @@ export function levelFacts(id){
                      for (let a=11;a<=19;a++) for (let b=1;b<=a-10;b++) out.push(fact(a,"-",b,"c",w)); };
   const b20 = w => { for (let a=2;a<=9;a++) for (let b=2;b<=9;b++) if (a+b>10) out.push(fact(a,"+",b,"c",w));
                      for (let a=11;a<=18;a++) for (let b=2;b<=9;b++) if (b>a-10) out.push(fact(a,"-",b,"c",w)); };
+  // Tens and units without a bridge: the "tens" flag selects the coloured help.
+  const t100 = () => {
+    const add = (a, op, b, w) => { const f = fact(a, op, b, "c", w); f.tens = true; out.push(f); };
+    for (let ta=10; ta<=90; ta+=10){
+      for (let tb=10; ta+tb<=100; tb+=10) add(ta, "+", tb, 1);
+      for (let e=1; e<=9; e++){ add(ta, "+", e, 1); add(e, "+", ta, 1); }
+    }
+    for (let ta=20; ta<=100; ta+=10) for (let tb=10; tb<ta; tb+=10) add(ta, "-", tb, 1);
+    for (let a=11; a<=99; a++){
+      if (a % 10 === 0) continue;
+      add(a, "-", a % 10, 1);
+      for (let tb=10; tb<=a-a%10; tb+=10) add(a, "-", tb, .25);
+    }
+  };
   if (id==="v10") for (let a=0;a<=10;a++) out.push(fact(a,"+",10-a,"b",(a===0||a===10)?.3:1));
   if (id==="p10") p10();
   if (id==="m10") m10();
   if (id==="x10"){ p10(); m10(); }
   if (id==="z20") z20(1);
   if (id==="b20") b20(1);
+  if (id==="t100") t100();
   if (id==="a20"){ p10(); m10(); out.forEach(f => f.w *= .3); z20(.7); b20(1.3); }
   return out;
 }
 
 // Crossing ten: the boat strategy (first to 10, then the rest) only applies to these.
-export const isBridge = f => f.hide === "c" && (f.op === "+" ? f.a < 10 && f.b < 10 && f.c > 10 : f.a > 10 && f.c < 10);
+export const isBridge = f => f.hide === "c" && (f.op === "+" ? f.a < 10 && f.b < 10 && f.c > 10 : f.a > 10 && f.b < 10 && f.c < 10);
 
 // Always split the second number, as in class: 5 + 8 is 5 + 5 + 3, never turned around.
 export function boatSteps(f){
