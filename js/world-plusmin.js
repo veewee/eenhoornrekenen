@@ -36,7 +36,7 @@ export function levelFacts(id){
       for (let tb=10; ta+tb<=100; tb+=10) add(ta, "+", tb, 2);
       for (let e=1; e<=9; e++){ add(ta, "+", e, 1); add(e, "+", ta, 1); }
     }
-    for (let ta=20; ta<=100; ta+=10) for (let tb=10; tb<ta; tb+=10) add(ta, "-", tb, 1);
+    for (let ta=20; ta<=100; ta+=10) for (let tb=10; tb<ta; tb+=10) add(ta, "-", tb, 2);
     for (let a=11; a<=99; a++){
       if (a % 10 === 0) continue;
       add(a, "-", a % 10, 1);
